@@ -269,3 +269,10 @@ Indonesia dan IndoBERT-base (kepala Linear biasa, split yang sama) serta
 referensi zero-shot Karpo-0.8B dan Bekko-68M (arm yang gagal instalasi/
 muat dicatat dilewati, bukan crash), ambang dipilih dari dev, diagnostik
 pertanyaan Indonesia di akhir. Belum dijalankan di Kaggle.
+Notebook battle kemudian diperluas (23 sel): arm supervised tambahan
+**Julia-1** (loop fine-tune memakai modul resmi snapshot HF-nya) dan
+**Bekko-68M** (CLI training resmi Bekko dari checkpoint rilis, backend SDPA,
+data judol terkonversi ke JSONL Bekko) — keduanya dibungkus pencatat
+"dimaksud dilewati bila gagal" supaya kegagalan toolkit tidak membunuh
+arm lain; OpenJev (27B, CC BY-NC) dicatat tidak feasible di T4 dan Jev
+berbayar tertutup, keduanya bukan arm.
