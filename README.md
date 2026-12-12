@@ -37,7 +37,7 @@ model kecil, kelemahannya, dan celah risetnya. Semua temuan dipindahkan ke folde
 ## Artefak terpublikasi (versioning)
 
 - **Model champion di Hugging Face:**
-  [`keinan21/laya-id-base-v2`](https://huggingface.co/keinan21/laya-id-base-v2)
+  [`keinan21/saya-base-v2`](https://huggingface.co/keinan21/saya-base-v2) (sebelumnya `laya-id-base-v2`, diganti nama 2026-12-12)
   — kepala Laya ditransplantasi ke IndoBERT-base, fine-tune sequential DDP 2×T4
   pada mixture 15 dataset. Metrik ketiga run (v2 sequential, v3 format-fix,
   v4 parallel) ada di folder `eval/` repo tersebut, termasuk prediksi per baris.

@@ -218,3 +218,42 @@ Kesimpulan fase arsitektur:
   dibutuhkan model tampaknya justru perbandingan antar-opsi, bukan isolasinya.
 - Checkpoint parallel tidak boleh dipakai tanpa patch masker yang sama
   (inferensi upstream akan mengirim dict masker ModernBERT ke BERT).
+
+
+## 9. Nama model: Saya — dan rencana battle supervised untuk judol
+
+Model ini sekarang bernama **Saya** — versi Indonesia dari Laya (kepala
+keputusan Laya di atas encoder Indonesia). Penggantian nama 2026-12-12:
+
+- GitHub: `keinan21/laya-id` → `keinan21/saya-id`
+- Hugging Face: `keinan21/laya-id-base-v2` → `keinan21/saya-base-v2`
+  (sha tidak berubah; rename hanya mengganti nama repo)
+- Nama berkas zip hasil run berikutnya: `saya-hasil.zip`
+- Nama paket/library `laya` tidak berubah (itu nama pustakanya, bukan modelnya).
+
+Alasan pergantian murni identitas/versioning; tidak ada perubahan bobot,
+metrik, atau klaim. Angka-angka run lama tetap merujuk artefak historisnya
+masing-masing (`laya-id-hasil.zip` dst. adalah nama berkas saat itu).
+
+### Rencana battle yang adil: Laya vs Saya, sama-sama di-fine-tune untuk judol
+
+Zero-shot donor bukan lawan yang seimbang (model generik memang jelek sebelum
+disesuaikan — itu berlaku untuk Laya donor maupun Saya). Battle yang sahih:
+
+1. **Satu split judol yang sama untuk kedua model.** Dari 34.916 teks judol
+   terduplikasi-bersih: split terstratifikasi per label dengan pengelompokan
+   teks ternormalisasi (duplikat mirip tidak boleh menyeberang), seed tetap,
+   rasio disepakati sebelum training (mis. train/dev/test = 70/15/15).
+2. **Kedua model di-fine-tune dari titik awalnya masing-masing** pada train
+   split yang sama: donor `laya-multilingual` (322M) vs Saya base v2 (134M).
+   Epoch/LR mengikuti resep yang sama-sama wajar per model; jumlah update
+   dicatat apa adanya (bukan disembunyikan di balik "epoch sama").
+3. **Ambang (threshold) hanya dari dev**, tidak pernah dari test. Metrik utama
+   test: AUC; pendamping: F1/MCC pada ambang dev, ECE, Brier.
+4. **Klaim dipisah tegas:** hasil battle ini adalah *adaptasi terawasi*
+   (supervised), bukan zero-shot. Tabel zero-shot seksi 3/7/8 tetap berdiri
+   sebagai catatan terpisah dan tidak ditimpa oleh angka battle.
+5. Battle dijalankan sebagai notebook terpisah agar histori run zero-shot
+   tidak tercampur; bobot hasil battle (bila dibuat) di-upload sebagai repo
+   HF baru dengan nama eksplisit (mis. `saya-base-v2-judol-ft`), tidak
+   menimpa `saya-base-v2`.
