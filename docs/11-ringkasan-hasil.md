@@ -283,3 +283,14 @@ pipeline split yang sama persis sehingga partisi datanya identik dengan battle,
 file probs `probs-julia-ft-*`/`probs-bekko-ft-*` kompatibel untuk digabung
 manual ke tabel battle). Notebook battle utama dikembalikan ke versi 19 sel
 tanpa kedua arm itu.
+
+**Notebook battle penuh (2026-12-13):** `notebooks/05-battle-penuh-saya-laya-julia-bekko.ipynb`
+— satu notebook untuk keempat model (Saya, Laya donor, Julia-1, Bekko-68M), masing-masing
+zero-shot lalu fine-tune, dengan data latih hanya dari tiga dataset baru:
+indo-law (`score` bucket lama hukuman, amar dibuang), Lazada (`score` bintang
+berimbang, CC0), dan hoaks berita (`noul` valid vs TurnBackHoax, latih internal
+saja karena lisensinya custom research-only dan ada confound portal). Judol
+tidak dipakai untuk training sama sekali di notebook ini — split judol battle
+dipakai hanya untuk dev (ambang) dan test (vonis), jadi yang diukur adalah
+transfer dari tiga dataset itu ke judol, bukan hafalan template. Logika split
+dan konversi Bekko teruji lokal; jalur training Julia/Bekko belum teruji di GPU.
