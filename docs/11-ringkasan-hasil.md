@@ -301,3 +301,15 @@ lalu Bekko — bukan DDP dalam satu proses. Zero-shot keempatnya diukur dulu
 berurutan di kernel utama sebelum worker diluncurkan. Kegagalan satu arm di
 dalam worker dicatat di log worker-nya; evaluasi FT di kernel utama hanya
 menyentuh checkpoint yang benar-benar ada.
+
+**Uji lokal jalur integrasi (2026-12-13, CPU, venv3 torch 2.15 + transformers 5.27):**
+Julia-1 (pertanyaan Indonesia): spam 0,989 / rapat 0,730 / bahas-judi 0,084 — jalan,
+diskriminatif tapi rapat false-positive. Bekko-68M standalone (`inference_v0.py`
+dari snapshot, tanpa pip install toolkit): jalan, tetapi ketiga teks kendali
+tinggi ke judi (0,98/0,98/0,93) — zero-shot Indonesia-nya lemah. Karpo-0.8B:
+**tidak feasible di T4** — paketnya mensyaratkan torch>=2.14 (Kaggle 2.11 +
+pip dari PyPI 404; install benar dari git), dan jalur Qwen packed-nya
+mensyaratkan flash-linear-attention/Triton (kernel SM80+). Notebook battle
+diperbarui: pertanyaan primer judol kini Bahasa Indonesia di nb03/nb04/nb05
+(Inggris jadi diagnostik), Bekko zero-shot memakai jalur standalone teruji,
+Karpo diberi preflight yang mencatat alasan dilewatinya secara eksplisit.
