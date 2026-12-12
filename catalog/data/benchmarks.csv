@@ -1,0 +1,12 @@
+id,nama,versi,url,pemilik,tahun,modality,bahasa,tugas,n_item,split,metrik,lisensi,leaderboard,model_sub1b,status_verifikasi,catatan
+indonlu,IndoNLU,v1,https://github.com/IndoNLP/IndoNLU,IndoNLP,2020,teks,id,"12 tugas NLU",unknown,publik,"akurasi, F1",MIT,ya (lama),ya,A,"Papan skor indobenchmark.com; tua"
+indommlu,IndoMMLU,v1,https://huggingface.co/datasets/indolem/IndoMMLU,IndoLEM,2023,teks,id-daerah,"QA pilihan ganda (63 tugas)",14906,publik,akurasi,MIT/CC BY-NC-SA (konflik),tidak,ya,B,"Tanpa papan hidup"
+seacrowd,SEACrowd,v1,https://seacrowd.org,SEACrowd,2024,teks+multimodal,sea,"13 tugas / 36 bahasa",unknown,publik,"per-tugas",Apache-2.0,tidak,sebagian,B,"434 dataset HF"
+indosafety,IndoSafety,v1,https://github.com/falensiazmi/IndoSafety,penulis paper,2025,teks,id,"safety eval",2514,publik,"rubrik",Apache-2.0,tidak,tidak,B,"5 bahasa: ID, kolokial, jv, su, min"
+indolem,IndoLEM,v1,https://github.com/indolem/indolem,IndoLEM,2020,teks,id,"7 tugas",unknown,publik,"F1, akurasi",cek,tidak,ya,B,
+indobias,IndoBias,v1,https://arxiv.org/html/2606.01260,penulis paper,2026,teks,id-daerah,"bias eval",unknown,unknown,"rubrik",cek,tidak,tidak,C,"Belum dicek langsung"
+loraxbench,LORAXBENCH,v1,https://aclanthology.org/2025.emnlp-main.881.pdf,penulis paper,2025,teks,id,"multitask 20 bahasa",unknown,unknown,"F1, akurasi",cek,tidak,cek,C,
+nusax_senti,NusaX-senti,v1,https://huggingface.co/datasets/indonlp/nusax_senti,IndoNLP,2023,teks,id-daerah,sentimen,"500/100/400 per bahasa",publik,"macro-F1, ECE, AURC",CC BY-SA 4.0,tidak,ya,B,"Paralel 12 bahasa; acuan arXiv 2610.14112"
+nusatranslation_senti,NusaTranslation senti,v1,https://github.com/IndoNLP/nusawrites,IndoNLP,2023,teks,id-daerah,sentimen,"3400/448/1200 per bahasa",publik,"macro-F1",CC BY-SA 4.0,tidak,ya,B,
+nusatranslation_emot,NusaTranslation emosi,v1,https://github.com/IndoNLP/nusawrites,IndoNLP,2023,teks,id-daerah,emosi,"3000/401/1000 per bahasa",publik,"macro-F1",CC BY-SA 4.0,tidak,ya,B,"5 kelas emosi"
+idscam_bench_v0,IDScam-Bench (usulan),v0,internal,proyek ini,2026,teks,id,"deteksi penipuan + judi",unknown,"train/dev/test-silang/fresh-holdout","macro-F1, ECE, Brier, AURC, coverage@precision",TBD,tidak,ya,D,"Belum ada; dibangun di notebook 01"

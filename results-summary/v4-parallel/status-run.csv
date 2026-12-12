@@ -1,0 +1,13 @@
+arm,tahap,catatan
+gerbang1,GAGAL pada ['spam jelas'],transplant mentah tidak lulus; lanjut ke warmup sel 3d
+gerbang2,lulus,checkpoint mereproduksi jawaban transplant mentah
+smoke-parallel,OK,layout parallel di IndoBERT lolos | transformers 5.20.2 | patch masker BERT: True | forward+backward finite: True
+warmup,selesai,"10.5 menit, encoder beku"
+warmup,gerbang 3 GAGAL pada ['normal jelas'],"kepala belajar task latih (slice kalibrasi), judol zero-shot nyaris seri; lanjut fine-tune penuh, verdict dari holdout judol"
+laya-ml,mulai,"zero-shot, tanpa fine-tune"
+laya-ml,judol,subset 6000 dari 34916 baris
+laya-ml,selesai,
+id-base+head,selesai (DDP 2xGPU),72 menit
+id-base+head,eval mulai,checkpoint hasil fine-tune
+id-base+head,eval judol,34916 baris penuh
+id-base+head,eval selesai,

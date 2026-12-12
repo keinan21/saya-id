@@ -1,0 +1,17 @@
+id,nama,organisasi,rilis,kelas,param,arsitektur,base_model,konteks,bahasa,akses,lisensi,komersial,status_verifikasi,catatan
+indobert-base-p1,IndoBERT base p1,IndoBenchmark,2020-11,encoder,124.5M,BERT,,512,id,open,MIT,Y,A,"Dievaluasi di IndoNLU; baseline utama proyek"
+indobert-large-p1,IndoBERT large p1,IndoBenchmark,2020-11,encoder,335.2M,BERT,,512,id,open,MIT,Y,A,"3x biaya base"
+indobert-lite-base-p1,IndoBERT lite base p1,IndoBenchmark,2020-11,encoder,11.7M,BERT,,512,id,open,MIT,Y,A,"Untuk siklus eksperimen cepat"
+indobert-lite-large-p1,IndoBERT lite large p1,IndoBenchmark,2020-11,encoder,17.7M,BERT,,512,id,open,MIT,Y,A,
+indobertweet-base,IndoBERTweet base,IndoLEM,2021,encoder,124M,BERT,,512,id,open,Apache-2.0,Y,B,"Domain Twitter; cocok teks informal"
+mmbert-small,mmBERT small,JHU CLSP,2025,encoder,unknown,ModernBERT,,8192,multi,open,MIT,Y,B,"Backbone Laya-multilingual; konteks berlapis"
+laya-multilingual,Laya multilingual,Embedding Space,2026,encoder,322M,ModernBERT,mmBERT-small,8192,multi,open,Apache-2.0,Y,B,"Zero-shot lemah di ID daerah (0.367-0.590, arXiv 2610.14112)"
+laya,Laya English,Embedding Space,2026,encoder,421M,ModernBERT,,8192,en,open,Apache-2.0,Y,B,
+laya-typed-decisions,Laya typed-decisions,Embedding Space,2026,encoder,421M,ModernBERT,,8192,en,open,Apache-2.0,Y,B,"Fine-tune typed-decisions"
+bekko-system-one-v0-400m,Bekko v0 400M,hotchpotch,2026-09,encoder,395M,shared-prefix,Ettin reranker,unknown,en,open,"Lihat kartu model",Y,B,"S1MB 50.60; dataset latih Inggris"
+bekko-system-one-v0-68m,Bekko v0 68M,hotchpotch,2026-09,encoder,68M,shared-prefix,Ettin reranker,unknown,en,open,"Lihat kartu model",Y,B,"S1MB 40.46"
+bekko-system-one-v0-17m,Bekko v0 17M,hotchpotch,2026-09,encoder,17M,shared-prefix,Ettin reranker,unknown,en,open,"Lihat kartu model",Y,B,"S1MB 27.57"
+sahabat-ai-8b,Sahabat-AI 8B,GoTo + Indosat,2025,decoder,8B,Llama3,Llama3,unknown,id-jv-su,open,llama3,cek,B,
+sahabat-ai-9b,Sahabat-AI 9B,GoTo + Indosat,2025,decoder,9B,Gemma2,Gemma2,unknown,id-jv-su,open,gemma,cek,B,
+merak-7b,Merak 7B,komunitas,2024,decoder,7B,Mistral,Mistral-7B-OpenOrca,unknown,id,open,CC BY-NC-SA 4.0,N,B,"Non-komersial"
+komodo-7b,Komodo 7B,Komodo,2024,decoder,7B,Llama-2,Llama-2,unknown,id-daerah,open,cek,cek,B,

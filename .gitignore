@@ -1,0 +1,10 @@
+# artefak run besar: disimpan di Hugging Face, bukan di git
+results/
+*.zip
+*.safetensors
+sysone-id/
+raw/
+train_items.pt
+__pycache__/
+*.pt
+.env

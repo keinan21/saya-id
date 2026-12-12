@@ -1,0 +1,220 @@
+# 11 — Ringkasan hasil: Laya-ID v1 (lite) dan v2 (base + mixture 15 dataset)
+
+Status: ringkasan tertulis 2026-12-12 dari dua artefak run Kaggle
+(`results/laya-id-hasil.zip` untuk v1, dan zip 253MB hasil unduhan
+`kaggle kernels output muhammadyusufsintara/notebooke09b4e1c75` untuk v2).
+Dokumen ini adalah titik berhenti sebelum fase perbaikan arsitektur.
+
+## 1. Pertanyaan riset
+
+Apakah kepala keputusan Laya (marker `[MASK]` per opsi + head transformer kecil +
+scorer) yang ditransplantasi ke encoder Indonesia bisa bekerja sebagai model
+keputusan umum berbahasa Indonesia, dinilai pada task tahan yang tidak pernah
+dilatih: bahasa_id (identifikasi bahasa), nli_wrete (entailment), dan judol_zero
+(promosi judi online, 34.916 baris penuh, zero-shot)?
+
+## 2. Dua run yang dibandingkan — dan jebakan atribusi di dalamnya
+
+| | v1 | v2 |
+|---|---|---|
+| encoder | indobert-lite (ALBERT, ~21M total) | indobert-base (~134M total) |
+| mixture latih | 7 task, 15.924 baris, 36.262 item | 15 task, 43.265 baris, 79.727 item |
+| tambahan v2 | — | sms_spam, indonli, hate_multilabel, ewallet_keluhan, bank_digital, mafindo_hoax, skd_casn, soal_sd |
+| training | 4 epoch, 1 GPU, `finetune` upstream | 3 epoch, DDP 2×T4 (script resmi Laya), jalan 70 menit |
+| loss per epoch | 0,779 → 0,603 → 0,580 → 0,619 | 0,611 → 0,491 → 0,449 |
+
+**Peringatan atribusi:** v1 → v2 mengubah encoder *dan* mixture *dan* jumlah epoch
+sekaligus. Perbaikan judol di bawah tidak bisa diklaim disebabkan oleh salah
+satunya saja tanpa ablasi satu-variabel. Ini utang eksperimen yang disengaja
+dibayar di fase perbaikan (seksi 5).
+
+## 3. Hasil pada task tahan (angka resmi dari csv hasil run)
+
+| task | donor laya-ml | v1 lite | v2 base |
+|---|---:|---:|---:|
+| judol AUC (penuh 34.916) | 0,731 (subset 6.000) | **0,354 (terbalik)** | **0,771** |
+| judol akurasi argmax | 0,214 | 0,637 | 0,575 |
+| judol MCC | 0,057 | −0,093 | +0,268 |
+| judol ECE / Brier | 0,650 / 0,612 | 0,113 / 0,243 | 0,052 / 0,231 |
+| judol, pertanyaan Indonesia (subset 6.000) | — | — | **AUC 0,810** |
+| bahasa_id akurasi | 0,224 | 0,331 | 0,326 |
+| nli_wrete AUC | 0,900 | 0,481 | 0,540 |
+
+Fakta turunan dari `judol-per-baris.csv` v2: recall judi 84,2%
+(4.654/5.529), tetapi 13.967 dari 29.415 teks bukan-judi juga diprediksi judi.
+Rata-rata P(judi): teks judi sungguhan 0,573 vs bukan-judi 0,476.
+
+## 4. Diagnosis
+
+1. **Judol v1 terbalik, v2 membaik sebagai ranking, bukan sebagai keputusan.**
+   AUC adalah metrik yang jujur di sini (0,354 → 0,771). Akurasi argmax tetap di
+   bawah classifier mayoritas (0,842) karena model memprediksi "judi" jauh lebih
+   sering daripada prevalensinya (15,8%) — masalah prior kelas pada prior yang
+   timpang, bukan masalah diskriminasi. Temperatur global per tipe tidak
+   mengoreksi prior per task.
+2. **Bahasa pertanyaan berpengaruh.** Pertanyaan judol berbahasa Indonesia memberi
+   AUC subset 0,810 vs pertanyaan Inggris 0,771 (penuh). Semua instruksi/kriteria
+   task latih kita juga berbahasa Inggris — untuk encoder Indonesia itu handicap
+   yang konsisten dengan pola ini.
+3. **NLI tetap gagal meski IndoNLI masuk latih.** IndoNLI dilatih sebagai `choice`
+   3 kelas; wrete adalah `noul` biner entailment dengan gaya kalimat berbeda.
+   Transfer antar-format (choice → noul) tidak terjadi. Ini kegagalan format
+   task, bukan (hanya) kegagalan encoder.
+4. **Bahasa_id datar** (0,331 lite vs 0,326 base): keuntungan kapasitas tidak
+   muncul di task ini; ECE-nya bahkan memburuk (0,022 → 0,138).
+5. **Komposisi mixture timpang.** Dua task multi-pertanyaan mendominasi item:
+   HOASA 22.821 item dari 2.283 ulasan, hate_multilabel 19.905 item dari 3.981
+   tweet. Item ≠ teks unik; gradien didominasi dua sumber ini.
+6. **Layout sequential adalah tersangka arsitektur utama yang tersisa.**
+   Di layout ini opsi saling menatap dan urutan opsi mengubah skor (terukur di
+   upstream: logit opsi identik menyebar 3,59 hanya karena urutan). Ditambah
+   anggaran kepala yang memotong opsi panjang (kasus MASSIVE) dan state panjang
+   yang terpotong di 512 token (Mafindo, IndoNLI).
+
+## 5. Bug rekayasa yang sudah ditemukan dan diperbaiki (jangan diulang)
+
+- Tokenizer kepala Laya (256k) dipakai untuk encoder IndoBERT (~30k) →
+  `device-side assert` di kernel gather. Tokenizer kini selalu ikut encoder,
+  plus pemeriksaan batas vocab sebelum forward.
+- `AutoTokenizer` memilih AlbertTokenizer kosong untuk `indobert-lite`
+  (repo hanya punya `vocab.txt` WordPiece) → semua teks `[UNK]` tanpa error:
+  opsi collapsed di semua task dan gerbang teks kendali tidak bermakna.
+  Diperbaiki dengan probe tokenizer + fallback `BertTokenizer(vocab.txt)`.
+- Tensor `qtype` 2-D dan rantai `items_from_rows` tanpa `encode_item` →
+  ledakan bentuk di layer kepala. Kini satu jalur: items → encode → collate.
+- Gold `choice` berupa bool (bukan nama opsi) dibuang diam-diam evaluator;
+  kini divalidasi skema.
+- MASSIVE K=60 mustahil di anggaran kepala 256 dengan label snake_case
+  (331 token, 20 label bertabrakan) → dirender terbalik (`down audio volume`).
+- `AlbertModel does not support gradient checkpointing` hanya muncul saat
+  encoder di-unfreeze; warmup beku tidak menyentuhnya.
+- `kumpulkan` membaca `predict_batch` salah bentuk dan men-batch lintas task;
+  kini grup per signature pertanyaan + `h["answers"][qid]`, terverifikasi lokal.
+- Variabel `m_base` tertimpa DataFrame baseline → transplant arm kedua gagal;
+  diganti `m_baseline`.
+- `finetune` upstream single-device; jalur 2 GPU yang sah adalah script DDP
+  resmi Laya (`torchrun --nproc_per_node=2`, primitif kanonik yang sama),
+  bukan DDP tulisan sendiri.
+
+## 6. Rencana perbaikan arsitektur (urut prioritas, satu variabel per run)
+
+1. **Layout parallel sebagai ablasi terkontrol.** Upstream saat ini mensyaratkan
+   transformers ≥5 untuk layout parallel (masker lewat `attention_mask`
+   generik), dan Kaggle kita 5.x — jadi layak diuji di IndoBERT, bukan hanya
+   ModernBERT. Urutan aman: smoke test 1 batch (forward+backward parallel di
+   IndoBERT-base) → bila lolos, satu run penuh dengan mixture/encoder yang
+   sama persis, hanya `option_layout` yang berubah. Catatan: script DDP resmi
+   di notebook Laya masih sequential; jalur parallel perlu `encode_item(...,
+   parallel=True)` dan meneruskan `position_ids`/`option_ids` ke forward.
+   **Status: terimplementasi di notebook** — sel smoke test baru setelah
+   gerbang (forward+backward parallel pada teks kendali; gagal → fallback
+   sequential tercatat di status), warmup + DDP + fallback `finetune` membaca
+   `PARALLEL_OK` yang sama, script DDP meneruskan `position_ids`/`option_ids`
+   dan menulis `option_layout` ke config checkpoint.
+2. **Perbaikan data/format tanpa mengubah arsitektur:** instruksi+kriteria semua
+   task latih dalam Bahasa Indonesia; IndoNLI juga diformat sebagai `noul`
+   biner entailment di samping `choice`; batasi pertanyaan per baris untuk
+   HOASA (mis. ≤3 aspek/baris) dan hate_multilabel (mis. ≤3 kolom/baris) supaya
+   dua sumber itu tidak mendominasi gradien.
+   **Status: terimplementasi dan terverifikasi lokal** — semua builder latih
+   berbahasa Indonesia (label sentimen/emosi diterjemahkan: negatif/netral/
+   positif, marah/takut/senang/dst; label internal lain dipertahankan),
+   IndoNLI kini 2 pertanyaan/baris (choice + `noul_entail`), HOASA maks 3
+   aspek/baris berputar, hate_ml maks 3 kolom/baris berputar. Holdout
+   (wrete/bahasa/judol) sengaja **tidak** diubah supaya angka sebanding v2.
+   Integrasi penuh lokal: 43.265 baris latih, **59.786 item** (turun dari
+   79.727 karena cap — memang tujuannya), 36.816 tahan, semua skema lolos.
+3. **Atribusi encoder yang bersih:** satu run `id-lite` dengan mixture v2 yang
+   sama (atau `id-base` dengan mixture v1) supaya efek encoder vs mixture
+   terpisah. Tanpa ini, klaim "base lebih baik" tidak sahih.
+4. **Arm arsitektur alternatif:** Bekko (`listwise`/`shared_prefix`) di atas
+   IndoBERT-base dengan mixture yang sama — pembanding head yang jujur
+   terhadap jalur marker Laya. Julia-1 dan Jev hanya masuk akal sebagai
+   pembanding zero-shot/guru, bukan model yang dilatih ulang.
+5. **Kalibrasi prior yang sahih:** koreksi ambang/prior hanya boleh diturunkan
+   dari split validasi task latih, tidak pernah dari holdout judol. AUC tetap
+   metrik utama; akurasi argmax dilaporkan apa adanya.
+6. **Baru setelah itu:** IndoBERT-large + proyeksi 1024→768 (hanya bila ablasi
+   butir 3 menunjukkan kapasitas encoder memang bottleneck), dan distilasi
+   dari guru (Karpo-0.8B/Meteor lokal lebih dulu, API mahal kemudian).
+
+Pertanyaan untuk diputuskan sebelum run berikutnya: mulai dari butir 1
+(layout parallel) atau paket perbaikan cepat butir 2 dulu?
+
+## 7. Hasil run format+parallel (2026-12-12, zip `laya-id-hasil_2.zip`) — parallel TIDAK teruji
+
+Keputusan yang diambil: kerjakan butir 1+2 sekaligus. Hasilnya: **smoke test
+parallel gagal** (alasan persisnya hanya tercetak di output cell, tidak masuk
+zip — catatan statusnya generik), sehingga warmup dan training penuh memakai
+**sequential** (terkonfirmasi `option_layout: sequential` di config model).
+Run ini dengan demikian hanya menguji paket format butir 2. Hasilnya lebih
+buruk dari v2 pada hampir semua metrik kecuali ranking yang nyaris sama:
+
+| task | v2 base | run format (sequential) |
+|---|---:|---:|
+| judol AUC (penuh) | 0,771 | 0,754 |
+| judol akurasi / ECE / Brier | 0,575 / 0,052 / 0,231 | 0,317 / 0,448 / 0,431 |
+| judol Indonesia subset AUC | 0,810 | 0,790 |
+| bahasa_id akurasi | 0,326 | 0,216 (di bawah acak 0,25) |
+| nli_wrete AUC | 0,540 | 0,553 |
+
+Mekanismenya terlihat di `judol-per-baris.csv`: model kini memprediksi "judi"
+untuk 28.771 dari 34.916 baris (82%). Rata-rata P(judi) naik di kedua kelas
+(judi 0,826; bukan-judi 0,676 — v2: 0,573/0,476), jadi diskriminasi (AUC)
+bertahan kasar tetapi kalibrasi runtuh. Karena paket format
+berubah sekaligus (instruksi Indonesia + label diterjemahkan + cap HOASA/hate
++ IndoNLI noul), penyebab tunggalnya tidak bisa diatribusikan dari run ini.
+
+Kesimpulan fase ini:
+- **v2 tetap model terbaik** dan artefak yang harus dipertahankan.
+- **Run perbaikan parallel (selanjutnya):** resep data dikembalikan persis ke
+  v2 (paket format dibatalkan), satu-satunya variabel baru adalah layout.
+  Dua akar kegagalan smoke sebelumnya diperbaiki: sel instalasi kini
+  mengunci `transformers>=5`, dan `parallel_option_masks` upstream yang
+  mengembalikan dict masker khusus ModernBERT di-patch menjadi masker aditif
+  4D generik agar diterima encoder BERT (patch yang sama di kernel notebook
+  dan di script DDP; checkpoint parallel-BERT karenanya bergantung pada
+  patch ini saat inferensi). Smoke test kini juga mencatat alasan gagalnya
+  ke `status-run.csv` dan menguji bentuk 2, 5, dan 60 opsi. **Smoke gagal =
+  run berhenti** (`RuntimeError` eksplisit, tanpa fallback sequential diam-diam);
+  sel warmup juga menolak jalan bila `PARALLEL_OK` tidak true.
+- Parallel belum teruji sama sekali; langkah berikutnya adalah membaca baris
+  `SMOKE PARALLEL:` dari output cell (memuat versi transformers + alasan),
+  kemungkinan besar gerbang versi transformers≥5, lalu menguji ulang dengan
+  transformers 5.x terpasang — tanpa mengubah variabel lain.
+- Paket format tidak dilanjutkan sekaligus; bila ingin diisolasi, uji satu
+  perubahan pada satu waktu (paling murah: cap saja, lalu instruksi saja).
+
+## 8. Hasil ablasi parallel (2026-12-12, zip `laya-id-hasil_3.zip`) — negatif
+
+Smoke test kali ini lolos (`transformers 5.20.2`, patch masker BERT aktif di
+kernel dan kedua rank DDP; config model mencatat `option_layout: parallel`),
+resep data dikembalikan persis ke v2, jadi run ini adalah ablasi satu variabel
+yang bersih: sequential (v2) lawan parallel. Hasilnya parallel kalah di semua
+metrik judol:
+
+| task | v2 sequential | **parallel (run ini)** | format-only (seksi 7) |
+|---|---:|---:|---:|
+| judol AUC penuh | **0,771** | 0,643 | 0,754 |
+| judol akurasi / ECE / Brier | 0,575 / 0,052 / 0,231 | 0,287 / 0,488 / 0,470 | 0,317 / 0,448 / 0,431 |
+| judol Indonesia subset AUC / akurasi | 0,810 / 0,409 | 0,698 / 0,818 | 0,790 / 0,257 |
+| bahasa_id akurasi | 0,326 | 0,284 | 0,216 |
+| nli_wrete AUC | 0,540 | 0,582 | 0,553 |
+
+Mekanisme: model parallel memprediksi "judi" untuk 85,6% baris (29.870/34.916);
+rata-rata P(judi) 0,801 untuk teks judi dan 0,713 untuk bukan-judi — diskriminasi
+menyempit dan probabilitas bergeser jauh ke atas. Dugaan penyebab (belum
+dibuktikan): (a) opsi yang tidak saling menatap kehilangan sinyal komparatif
+yang dibutuhkan task choice mayoritas; (b) posisi absolut BERT yang di-reset
+per opsi adalah distribusi di luar pretraining IndoBERT (beda dengan RoPE
+ModernBERT tempat layout ini dirancang). Ironisnya, pada pertanyaan Indonesia
+model yang sama justru condong ke "bukan_judi" (akurasi subset 0,818) — biasnya
+sangat peka bahasa pertanyaan.
+
+Kesimpulan fase arsitektur:
+- **Sequential (v2) tetap champion.** Parallel ditolak untuk encoder BERT ini.
+- Sisa kandidat arsitektur yang belum teruji: Bekko `listwise`/`shared_prefix`
+  sebagai arm pembanding, dan diedukasi ulang dari kegagalan ini: yang
+  dibutuhkan model tampaknya justru perbandingan antar-opsi, bukan isolasinya.
+- Checkpoint parallel tidak boleh dipakai tanpa patch masker yang sama
+  (inferensi upstream akan mengirim dict masker ModernBERT ke BERT).

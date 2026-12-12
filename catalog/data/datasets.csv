@@ -1,0 +1,14 @@
+id,nama,url,domain,bahasa,ukuran,format,label,lisensi,pii,sensitif,status_verifikasi,catatan
+sms_wibisono,Wibisono SMS,https://www.kaggle.com/datasets/gevabriel/indonesian-sms-spam,penipuan,id,1143,csv,3 kelas: normal/fraud/promo,CC0,tinggi,ya,B,SMS asli; wajib sensor nomor/nama/rekening
+sms_scam_github,michaelchen27 scam-classifier,https://github.com/michaelchen27/scam-classifier,penipuan,id,1780,csv,biner: scam / non,tidak tercantum,tinggi,ya,B,Jangan redistribusi teks
+spamid_pair,SPAMID-PAIR,https://huggingface.co/datasets/SEACrowd/spamid_pair,spam,id,72874,parquet,intent spam,CC BY 4.0,sedang,ya,A,IG 13 figur publik; cek subset judi/pinjol
+rafie_gambling,Indonesian Gambling Multimodal,https://huggingface.co/datasets/0xRafie/indonesian-gambling-multimodal-dataset,judi,id,5028,csv+images,biner: judi / non,CC BY-NC 4.0,sedang,ya,A,Non-komersial; multimodal
+yaemico_judionline,Kaggle judionline,https://www.kaggle.com/datasets/yaemico/judionline,judi,id,10230,csv,biner: judi / non,Apache-2.0,sedang,ya,A,"Sudah diunduh 2026-12-11: 10.230 baris, kolom komentar+label (0/1), 4.209 positif, 9.001 teks unik. Endpoint API publik tanpa auth."
+onydrive_youtube,Youtube Online Gambling Comments,https://www.kaggle.com/datasets/onydrive/id-youtube-online-gambling-comments-dataset,judi,id,37216,csv,biner: judi / non,CC BY 4.0,sedang,ya,A,"Sudah diunduh 2026-12-11: 37.216 baris, kolom comment_text+label, 8.549 positif; 4.581 duplikat teks persis -> 32.106 bersih. Dipakai default notebook."
+kyyyyy8_youtube,Komentar Judi Online YouTube,https://www.kaggle.com/datasets/kyyyyy8/dataset-komentar-judi-online-di-youtube,judi,id,45592,csv,biner: judi / non,Apache-2.0,sedang,ya,C,Angka belum dicek langsung
+ahmadigardi_judol,Kaggle judol youtube 10000,https://www.kaggle.com/datasets/ahmadigardi/dataset-judol-youtube-10000,judi,id,10000,csv,biner + kategori + adversarial,CC0,rendah,ya,C,Tampak dikonstruksi 50/50; augmentasi saja
+ner_fraud,rakan416 NER fraud,https://github.com/rakan416/ner-for-fraud-identification,penipuan,id,4061,json,BIO NER modus penipuan,tidak tercantum,rendah,ya,B,Pendukung field bukti
+id_abusive,SEACrowd id_abusive,https://huggingface.co/datasets/SEACrowd/id_abusive,abusive,id,unknown,csv,abusive / non,CC BY 4.0,rendah,ya,B,Negatif pembanding; bukan scam
+indonlu,IndoNLU,https://huggingface.co/datasets/indonlp/indonlu,nlu,id,unknown,parquet,12 tugas,MIT,rendah,ya,A,Bukan domain scam
+indommlu,IndoMMLU,https://huggingface.co/datasets/indolem/IndoMMLU,nlu,id,14906,csv,pilihan ganda,MIT + CC BY-NC-SA (konflik),rendah,ya,A,Tag HF MIT vs README NC
+nusax_senti,NusaX-senti,https://huggingface.co/datasets/indonlp/nusax_senti,sentimen,id-daerah,12000,parquet,3 kelas sentimen,CC BY-SA 4.0,rendah,ya,B,Dipakai arXiv 2610.14112

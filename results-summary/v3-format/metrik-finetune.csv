@@ -1,0 +1,4 @@
+arm,tag,tipe,n,akurasi,ece,p_gold,top3,f1_macro,mcc,auc,brier
+id-base+head,bahasa_id,choice,1600,0.2162,0.1969,0.2398,0.7781,0.1428,-0.0651,,
+id-base+head,judol_zero,choice,34916,0.3169,0.448,0.4033,1.0,0.3167,0.1376,0.754,0.4313
+id-base+head,nli_wrete,noul,300,0.39,0.348,0.4544,,,0.0,0.5533,0.3594

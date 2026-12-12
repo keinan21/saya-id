@@ -1,0 +1,2 @@
+arm,tag,tipe,n,akurasi,ece,p_gold,top3,f1_macro,mcc,auc,brier
+id-base+head,judol_zero,choice,6000,0.4092,0.2459,0.475,1.0,0.4019,0.2082,0.8098,0.3088
