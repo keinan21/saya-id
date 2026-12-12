@@ -276,3 +276,10 @@ data judol terkonversi ke JSONL Bekko) — keduanya dibungkus pencatat
 "dimaksud dilewati bila gagal" supaya kegagalan toolkit tidak membunuh
 arm lain; OpenJev (27B, CC BY-NC) dicatat tidak feasible di T4 dan Jev
 berbayar tertutup, keduanya bukan arm.
+
+**Pemisahan notebook (sesudahnya):** arm fine-tune Julia dan Bekko dipindah ke
+notebook tersendiri `notebooks/04-julia-bekko-finetune.ipynb` (10 sel, mandiri:
+pipeline split yang sama persis sehingga partisi datanya identik dengan battle,
+file probs `probs-julia-ft-*`/`probs-bekko-ft-*` kompatibel untuk digabung
+manual ke tabel battle). Notebook battle utama dikembalikan ke versi 19 sel
+tanpa kedua arm itu.
