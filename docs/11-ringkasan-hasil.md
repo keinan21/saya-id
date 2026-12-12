@@ -294,3 +294,10 @@ tidak dipakai untuk training sama sekali di notebook ini — split judol battle
 dipakai hanya untuk dev (ambang) dan test (vonis), jadi yang diukur adalah
 transfer dari tiga dataset itu ke judol, bukan hafalan template. Logika split
 dan konversi Bekko teruji lokal; jalur training Julia/Bekko belum teruji di GPU.
+
+**Paralel penuh (sesudahnya):** keempat arm fine-tune di nb05 kini berjalan
+sebagai dua worker subprocess bersamaan — GPU0: Saya lalu Julia; GPU1: Laya
+lalu Bekko — bukan DDP dalam satu proses. Zero-shot keempatnya diukur dulu
+berurutan di kernel utama sebelum worker diluncurkan. Kegagalan satu arm di
+dalam worker dicatat di log worker-nya; evaluasi FT di kernel utama hanya
+menyentuh checkpoint yang benar-benar ada.
