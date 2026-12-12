@@ -257,3 +257,11 @@ disesuaikan — itu berlaku untuk Laya donor maupun Saya). Battle yang sahih:
    tidak tercampur; bobot hasil battle (bila dibuat) di-upload sebagai repo
    HF baru dengan nama eksplisit (mis. `saya-base-v2-judol-ft`), tidak
    menimpa `saya-base-v2`.
+
+**Status: notebook battle sudah dibuat** — `notebooks/03-battle-saya-vs-laya.ipynb`
+(14 sel): fetch Saya dari HF (`keinan21/saya-base-v2`) dan donor dari HF,
+split judol 70/15/15 mengelompok per teks ternormalisasi (teruji lokal dengan
+fixture sintetis: duplikat dan kelompok bentrok label tertangani, assert
+anti-bocor lolos), kedua arm di-fine-tune dengan konfigurasi yang sama
+(2 epoch, sequential, satu trainer `finetune`), ambang dipilih dari dev,
+diagnostik pertanyaan Indonesia di akhir. Belum dijalankan di Kaggle.
