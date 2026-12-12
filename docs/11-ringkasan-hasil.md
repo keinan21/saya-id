@@ -320,3 +320,9 @@ SM80+), dan notebook battle penuh (nb05) tidak lagi memakai judol sama sekali â€
 arena penilaiannya dev dari tiga dataset bersih (indolaw/lazada/hoaks), dengan
 keempat arm (Saya, Laya, Julia, Bekko) zero-shot lalu fine-tune paralel
 antar-GPU. Battle supervised judol di nb03 tetap ada sebagai catatan terpisah.
+
+**Classifier ikut bertarung (nb05):** RoBERTa Indonesia
+(`flax-community/indonesian-roberta-base`) dan IndoBERT-base sebagai classifier
+Linear biasa per dataset (3 epoch, split aux yang sama), dilatih paralel
+RoBERTa di GPU0 dan IndoBERT-base di GPU1 sesudah worker typed selesai.
+Keduanya masuk tabel final yang sama (tahap `ft`, makro atas tiga dev aux).
