@@ -313,3 +313,10 @@ mensyaratkan flash-linear-attention/Triton (kernel SM80+). Notebook battle
 diperbarui: pertanyaan primer judol kini Bahasa Indonesia di nb03/nb04/nb05
 (Inggris jadi diagnostik), Bekko zero-shot memakai jalur standalone teruji,
 Karpo diberi preflight yang mencatat alasan dilewatinya secara eksplisit.
+
+**Karpo dihapus + judol di-skip (2026-12-13):** arm Karpo dibuang dari notebook
+battle (tidak feasible di T4: butuh torch>=2.14 + flash-linear-attention/Triton
+SM80+), dan notebook battle penuh (nb05) tidak lagi memakai judol sama sekali —
+arena penilaiannya dev dari tiga dataset bersih (indolaw/lazada/hoaks), dengan
+keempat arm (Saya, Laya, Julia, Bekko) zero-shot lalu fine-tune paralel
+antar-GPU. Battle supervised judol di nb03 tetap ada sebagai catatan terpisah.
