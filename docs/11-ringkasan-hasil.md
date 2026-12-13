@@ -368,3 +368,30 @@ Diagnosis kekalahan Saya di arena ini:
    Klaim yang sahih tetap seputar itu; arena ini tidak membatalkan hasil
    zero-shot judol v2, tetapi menunjukkan batasnya: untuk domain target
    yang spesifik, model yang dispesialisasikan (atau donor segar) menang.
+
+## 11. Permak batching + checkpointing + interpolasi posisi (nb02, belum dijalankan)
+
+Tiga teknik yang ditambahkan ke notebook utama (02), masing-masing terverifikasi
+mekanis sebelum run penuh berikutnya:
+
+1. **Token-budget batching** di script DDP: item di-encode sekali di awal,
+   lalu batch dibentuk greedy berdasarkan token padded maksimum 8.192 per
+   micro-batch (maks 32 item) — item pendek masuk lebih banyak per batch,
+   item panjang lebih sedikit. Teruji lokal dengan panjang sintetis campur:
+   anggaran tidak pernah terlampaui, semua item terdistribusi. Ini adaptasi
+   engineering dari ide dynamic padding/packing (Krell 2021; Kundu 2024),
+   bukan replica packing satu-sequence mereka.
+2. **Gradient checkpointing parsial** (`every_n_layers=2`) di DDP dengan
+   fallback penuh bila API menolaknya — mekanisme Chen et al. 2016 dengan
+   interval yang bisa diatur.
+3. **Interpolasi posisi 512→1.024** untuk IndoBERT di `rakit()`:
+   embedding posisi diinterpolasi linear, buffer `position_ids`/
+   `token_type_ids` transformers ikut diperpanjang, `max_len` menjadi 1.024
+   (kepala tetap 256). Smoke lokal (CPU, transformers 5.27): forward+
+   backward sekuens 1024 finite, gradien mengalir ke baris posisi baru.
+   Tanpa fine-tune lanjutan hasil interpolasi biasanya terdegradasi;
+   di sini adaptasinya terjadi selama training itu sendiri.
+
+Belum dijalankan di Kaggle — efektivitasnya terhadap metrik holdout adalah
+pertanyaan run berikutnya, dibanding champion v2 (512, batch tetap 8,
+checkpointing penuh).
