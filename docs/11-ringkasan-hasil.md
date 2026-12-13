@@ -326,3 +326,45 @@ antar-GPU. Battle supervised judol di nb03 tetap ada sebagai catatan terpisah.
 Linear biasa per dataset (3 epoch, split aux yang sama), dilatih paralel
 RoBERTa di GPU0 dan IndoBERT-base di GPU1 sesudah worker typed selesai.
 Keduanya masuk tabel final yang sama (tahap `ft`, makro atas tiga dev aux).
+
+## 10. Hasil battle penuh nb05 (aux3 saja, judol di-skip) — Saya kalah di arena transfer+FT ini
+
+Arena: dev dari tiga dataset bersih yang sama (indolaw 501 / lazada 762 /
+hoaks 886 baris). Zero-shot makro: Saya 0,423 > Laya 0,396 > Bekko 0,321 >
+Julia 0,310. Sesudah fine-tune pada aux-train yang sama:
+
+| arm FT | lazada | hoaks* | indolaw | makro |
+|---|---:|---:|---:|---:|
+| Julia-1 | 0,484 | 0,999 | **0,794** | **0,759** |
+| IndoBERT-base-cls | 0,500 | 1,000 | 0,755 | 0,752 |
+| RoBERTa-id-cls | 0,491 | 0,998 | 0,701 | 0,730 |
+| Laya donor | 0,408 | 0,997 | 0,765 | 0,723 |
+| Saya | 0,340 | 0,994 | 0,391 | 0,575 |
+| Bekko | — | — | — | tidak jalan (lihat bawah) |
+
+*Hoaks semua ≈1,0 karena confound portal (valid = portal arus utama,
+hoaks = TurnBackHoax) — abaikan dataset ini sebagai pembeda model.
+
+Bekko fine-tune tidak menghasilkan angka: run memakai notebook sebelum
+perbaikan config (`sampling: uniform` + `epoch_fraction: 2.0` ditolak Bekko),
+lalu evaluasi fallback-nya juga gagal (`IndexError`) karena checkpoint tidak
+ada. Perbaikan (weighted sampling + clone source) sudah ter-push tetapi
+**belum dijalankan ulang** — tidak ada angka Bekko FT yang sah sampai rerun.
+
+Diagnosis kekalahan Saya di arena ini:
+1. **Domain baru yang jauh (hukum):** indolaw Saya 0,391 vs Julia 0,794 /
+   Laya 0,765 / classifier 0,70–0,75. Encoder IndoBERT yang sudah terlatih
+   mixture v1/v2 mengalami interferensi saat di-FT ulang ke domain hukum
+   formal dengan LR kecil (2 epoch), sedangkan donor/Julia mulai dari
+   representasi generik yang lebih plastis untuk domain baru.
+2. **Spesialisasi mengalahkan generalisasi di arena ini:** classifier
+   per-dataset (kepala terpisah, LR head 10×) dan head bersama yang belum
+   terlatih ke mixture lain beradaptasi lebih agresif daripada Saya yang
+   membawa head+encoder yang sudah terkunci ke 15 task sebelumnya.
+3. **Lazada memang plafonnya rendah untuk semua orang** (prediksi bintang
+   eksak dari teks ulasan pendek; terbaik hanya 0,50).
+4. Zero-shot tetap cerita berbeda: Saya makro terbaik (0,423) sebelum
+   fine-tune — kelebihannya adalah transfer, bukan adaptasi terakhir.
+   Klaim yang sahih tetap seputar itu; arena ini tidak membatalkan hasil
+   zero-shot judol v2, tetapi menunjukkan batasnya: untuk domain target
+   yang spesifik, model yang dispesialisasikan (atau donor segar) menang.
