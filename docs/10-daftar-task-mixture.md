@@ -175,10 +175,12 @@ dilaporkan sebagai belum ada daripada ditulis sebagai sudah.
 
 ## 6b. Mixture v2 (terverifikasi 2026-12-12, angka dari file aslinya; sudah masuk notebook)
 
-Status: **diimplementasikan** di `notebooks/02-laya-id.ipynb` (builder `task_sms_spam`,
-`task_indonli`, `task_hate_ml`, `task_ewallet`, `task_bank_digital`, `task_mafindo`,
-`task_skd`, `task_soal_sd`), diuji lokal (integrasi penuh sel 8–10: 15 dataset latih,
-43.265 baris, 79.727 item, semua lolos skema):
+Status (dikoreksi 2026-12-14): builder tambahan (`task_sms_spam`, `task_indonli`,
+`task_hate_ml`, `task_ewallet`, `task_bank_digital`, `task_mafindo`, `task_skd`,
+`task_soal_sd`) **ada di notebook**, tetapi paket perubahan format (cap HOASA/hate,
+instruksi Indonesia untuk builder v1, IndoNLI noul) **dikembalikan ke recipe v2** saat
+pemisahan variabel parallel. Run yang dilaporkan benar-benar memakai 15 dataset latih /
+79.527 item dengan skema valid. Detail run terverifikasi sebelumnya:
 sms_spam 1.142 baris, indonli 3.997 (berimbang per label), hate_multilabel 4.000 tweet ×
 5 pertanyaan `noul`, ewallet_keluhan 2.976, bank_digital 2.840. Task v1 parquet gagal
 diuji lokal hanya karena `pyarrow` tidak ada di mesin lokal — di Kaggle jalur yang sama
