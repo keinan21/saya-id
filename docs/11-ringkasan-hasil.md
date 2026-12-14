@@ -557,3 +557,18 @@ Konsekuensi untuk rencana:
   tipe, termasuk noul) yang harus diuji sebagai satu run, atau menerima limitasinya.
 - Prioritas pindah ke uji klaim (notebook 08): label tak terlihat, tipe pertanyaan baru,
   domain baru, dan metrik probabilitas yang jujur.
+
+## 17. Notebook 08: uji klaim "menerima pertanyaan/opsi baru dengan probabilitas yang bisa dipakai"
+
+`notebooks/08-uji-klaim.ipynb` (18 sel) memecah klaim menjadi sumbu terukur, tanpa
+training (checkpoint dibekukan; satu-satunya adaptasi adalah fitting suhu di dev):
+- F2a opsi baru: MASSIVE scenario 18 opsi (model dilatih intent) + flip rate swap.
+- F1 tipe baru: `noul` "apakah intent X?" untuk label benar vs acak, AUC pasangan.
+- F2b/F3c jumlah opsi: K = 4/8/16/32/60, plus uji janji akurasi (ambang dari separuh
+  pertama, batas bawah Wilson 95% di separuh kedua).
+- F2c domain baru: diskursus lingkungan X (3 kelas sentimen).
+- F3 kalibrasi/selektif: ECE, Brier, akurasi pada cakupan 25/50/75%.
+Pembanding tiap kondisi: donor `laya-multilingual` dan mayoritas. Divalidasi lokal:
+kolom MASSIVE scenario (`text`/`label_text`), parsing eco (separator `;`, BOM),
+helper metrik dengan data sintetis, dan satu bug `read_csv(errors=...)` yang
+diperbaiki menjadi `encoding_errors`. Belum dijalankan di Kaggle.
