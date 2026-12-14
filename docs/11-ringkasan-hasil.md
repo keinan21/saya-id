@@ -404,3 +404,13 @@ akhir epoch satu rank melakukan all-reduce sendirian dan NCCL membatalkan.
 Perbaikan: jumlah langkah disinkronkan dengan `all_reduce(MIN)` sebelum
 training, tiap rank memotong batch-nya ke jumlah itu, jadi semua rank
 melakukan jumlah backward/all-reduce yang sama.
+
+**Varian terkontrol (nb06, 2026-12-14):** `notebooks/06-laya-id-varian-sequential-accum2.ipynb`
+(nb02 tidak diubah). Run sebelumnya mengubah banyak variabel sekaligus dan judol
+jatuh ke AUC 0,511 (bahasa_id justru naik ke 0,433, nli 0,589). Hipotesis yang bisa
+dihitung: token-budget batching membuat micro-batch ±28 item, sehingga dengan
+grad_accum 4 total optimizer update dalam 3 epoch turun dari ±2.486 ke ±1.050 pada
+LR yang sama. Varian ini mengembalikan `grad_accum=2` (±2.100 update) dan memaksa
+layout sequential (parallel off), sementara token-budget dan checkpointing parsial
+tetap aktif. Kalau judol pulih -> penyebabnya dinamika update; kalau tetap ~0,5 ->
+penyebabnya parallel layout atau mixture v3.
