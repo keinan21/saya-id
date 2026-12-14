@@ -529,3 +529,31 @@ satu urutan vs rata-rata, plus flip rate dan |ΔP| antar urutan; hasil ke
 `out/tta-audit.json`. Logika agregasinya diuji lokal dengan agent palsu yang
 sepenuhnya bias posisi: P(judi) 0,18 vs 0,82 antar urutan (flip 100%) menjadi
 0,50 setelah TTA. Belum dijalankan dengan model asli.
+
+## 16. Hasil permutation TTA (2026-12-14) — ditolak
+
+Sumber angka: output sel TTA di kernel (tabel tercetak; `out/tta-audit.json` ada di
+output kernel). Subset judol 6.000, checkpoint v2.
+
+| kondisi | AUC | ECE | Brier | akurasi |
+|---|---:|---:|---:|---:|
+| Inggris, satu urutan | 0,784 | 0,058 | 0,230 | 0,575 |
+| Inggris, TTA 2 urutan | **0,681** | **0,470** | 0,359 | 0,170 |
+| Indonesia, satu urutan | 0,810 | 0,246 | 0,309 | 0,409 |
+| Indonesia, TTA 2 urutan | 0,797 | **0,545** | 0,416 | 0,159 |
+
+Kesimpulan: rata-rata naif atas urutan opsi **memperburuk** semua metrik yang penting
+(AUC turun, ECE meledak, akurasi jatuh). Penyebabnya masuk akal bersama E0: dua urutan
+memberi probabilitas yang sangat berbeda (flip rate 46,6%, AUC urutan-tukar 0,394), jadi
+rata-ratanya mendorong hampir semua baris ke sekitar 0,5 -> argmax konstan dan ECE besar,
+sementara informasi ranking yang tajam dari satu urutan ikut hilang. Ini konsisten dengan
+literatur yang menangani order-sensitivity secara struktural (tree attention, 2611.31174),
+bukan dengan merata-ratakan keluaran.
+
+Konsekuensi untuk rencana:
+- TTA naif ditutup. Order-sensitivity tetap masalah terbuka dan dilaporkan sebagai limitasi.
+- Layout parallel (struktural) juga sudah diuji dan lebih buruk (seksi 8). Jadi dua obat
+  murah sudah gagal; yang tersisa adalah augmentation urutan saat training (shuffle semua
+  tipe, termasuk noul) yang harus diuji sebagai satu run, atau menerima limitasinya.
+- Prioritas pindah ke uji klaim (notebook 08): label tak terlihat, tipe pertanyaan baru,
+  domain baru, dan metrik probabilitas yang jujur.
