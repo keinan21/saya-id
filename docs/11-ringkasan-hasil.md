@@ -517,7 +517,7 @@ Artefak: `results-summary/v7-e0-e1-posisi512/`.
 
 Bacaan apa adanya:
 - Mengembalikan 512 + sequential + batch tetap **memulihkan ranking judol** (0,511 → 0,739), hampir setara champion v2 (0,771). Artinya interpolasi posisi 1024 + dinamika token-budget adalah penyebab utama kejatuhan ranking, bukan head-nya.
-- Kalibrasi tetap buruk (ECE 0,255 vs 0,052 v2). Menggabungkan dengan E0: kalibrasinya rapuh karena keputusan memang bergantung posisi opsi; suhu global tidak bisa menutUP itu.
+- Kalibrasi tetap buruk (ECE 0,255 vs 0,052 v2). Menggabungkan dengan E0: kalibrasinya rapuh karena keputusan memang bergantung posisi opsi; suhu global tidak bisa menutup itu.
 - Tidak ada kemunduran di bahasa_id/NLI dibanding v2 (0,328 vs 0,326; 0,539 vs 0,540).
 
-Kesimpulan: E0 menaikkan prioritas previously-lowered "sensitivitas urutan" dari sumbu pinggiran menjadi masalah inti. Langkah berikutnya paling masuk akal: rata-ratakan probabilitas atas beberapa urutan opsi saat inferensi (permutation TTA) atau tree attention (2611.31174, order-invariance dengan ≤1,1 poin akurasi tanpa retraining), lalu ukur ulang AUC/ECE.
+Kesimpulan: E0 mengangkat "sensitivitas urutan" dari sumbu pinggiran menjadi masalah inti. Langkah berikutnya paling masuk akal: rata-ratakan probabilitas atas beberapa urutan opsi saat inferensi (permutation TTA) atau tree attention (2611.31174, order-invariance dengan ≤1,1 poin akurasi tanpa retraining), lalu ukur ulang AUC/ECE.
