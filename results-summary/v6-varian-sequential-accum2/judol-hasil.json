@@ -1,0 +1,30 @@
+[
+  {
+    "arm":"laya-ml",
+    "tag":"judol_zero",
+    "tipe":"choice",
+    "n":6000,
+    "akurasi":0.2137,
+    "ece":0.6498,
+    "p_gold":0.29,
+    "top3":1.0,
+    "f1_macro":0.2069,
+    "mcc":0.0565,
+    "auc":0.7313,
+    "brier":0.6116
+  },
+  {
+    "arm":"id-base+head",
+    "tag":"judol_zero",
+    "tipe":"choice",
+    "n":34916,
+    "akurasi":0.8416,
+    "ece":0.1159,
+    "p_gold":0.7875,
+    "top3":1.0,
+    "f1_macro":0.457,
+    "mcc":0.0,
+    "auc":0.3738,
+    "brier":0.1468
+  }
+]

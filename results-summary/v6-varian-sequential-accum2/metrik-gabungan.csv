@@ -1,0 +1,7 @@
+arm,tag,tipe,n,akurasi,ece,p_gold,top3,f1_macro,mcc,auc,brier
+laya-ml,bahasa_id,choice,1600,0.2238,0.3524,0.2276,0.7319,0.1521,-0.0446,,
+laya-ml,judol_zero,choice,6000,0.2137,0.6498,0.29,1.0,0.2069,0.0565,0.7313,0.6116
+laya-ml,nli_wrete,noul,300,0.8333,0.0884,0.8183,,,0.6687,0.8997,0.1242
+id-base+head,bahasa_id,choice,1600,0.2956,0.2704,0.2665,0.8313,0.2673,0.0655,,
+id-base+head,judol_zero,choice,34916,0.8416,0.1159,0.7875,1.0,0.457,0.0,0.3738,0.1468
+id-base+head,nli_wrete,noul,300,0.3767,0.4156,0.4325,,,-0.1144,0.5144,0.4106

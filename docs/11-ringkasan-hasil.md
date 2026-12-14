@@ -444,3 +444,32 @@ diatribusikan dari run ini saja. Varian nb06 dirancang untuk memisahkannya.
 Catatan mekanis: token-budget batching membuat micro-batch ±28 item sehingga dengan
 `grad_accum=4` total optimizer update dalam 3 epoch hanya ±1.050 (v2: ±2.486) pada LR
 yang sama.
+
+## 13. Hasil varian nb06 (sequential + token-budget + grad_accum 2, 2026-12-14)
+
+Artefak: `results-summary/v6-varian-sequential-accum2/`. Kernel:
+`muhammadyusufsintara/notebook7cce57710e`. Konfirmasi: `option_layout: sequential`
+di config warmup tersimpan. DDP 49 menit, 1.414 micro-batch/epoch (min lintas
+rank), avg loss epoch 0,6370 → 0,5379 → 0,4766.
+
+| task tahan | champion v2 | batching+parallel (seksi 12) | **varian nb06** |
+|---|---:|---:|---:|
+| judol AUC | **0,771** | 0,511 | **0,374** |
+| judol akurasi / MCC / ECE | 0,575 / 0,268 / 0,052 | 0,159 / 0,011 / 0,559 | 0,842 / 0,000 / 0,116 |
+| judol pertanyaan ID subset AUC | 0,810 | 0,545 | 0,683 |
+| bahasa_id akurasi | 0,326 | **0,433** | 0,296 |
+| nli_wrete AUC | 0,540 | 0,589 | 0,514 |
+
+Fakta apa adanya dari `judol-per-baris.csv`: model menjawab "bukan_judi" untuk
+**seluruh 34.916 baris** (konstan), P(judi) rata-rata 0,058 untuk teks judi dan
+0,075 untuk bukan-judi. Akurasi 0,842 sama persis dengan classifier mayoritas,
+MCC 0. Ini kolaps ke satu jawaban, bukan sekadar ranking lemah.
+
+Kesimpulan: hipotesis "jumlah update terlalu sedikit akibat token-budget" tidak
+terbukti sebagai penyebab utama. Dua run terakhir yang sama-sama buruk (0,511
+parallel+accum4 dan 0,374 sequential+accum2) berbagi faktor yang berbeda dari v2
+justru pada **mixture v3 dan interpolasi posisi 1024** (dan token-budget batching),
+bukan pada layout atau grad_accum yang berbeda di antara keduanya. Langkah
+berikutnya yang bersih: jalankan mixture v2 dengan konfigurasi training v2 persis,
+lalu ubah satu-satunya variabel (mixture v3 saja), untuk memisahkan efek data dari
+efek max_len/batching.
