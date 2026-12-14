@@ -521,3 +521,11 @@ Bacaan apa adanya:
 - Tidak ada kemunduran di bahasa_id/NLI dibanding v2 (0,328 vs 0,326; 0,539 vs 0,540).
 
 Kesimpulan: E0 mengangkat "sensitivitas urutan" dari sumbu pinggiran menjadi masalah inti. Langkah berikutnya paling masuk akal: rata-ratakan probabilitas atas beberapa urutan opsi saat inferensi (permutation TTA) atau tree attention (2611.31174, order-invariance dengan ≤1,1 poin akurasi tanpa retraining), lalu ukur ulang AUC/ECE.
+
+**Permutation TTA (ditambahkan ke nb07, 2026-12-14):** sel baru setelah E0
+merata-ratakan probabilitas opsi atas beberapa urutan (semua permutasi bila
+≤4, selain itu sampel deterministik), lalu membandingkan AUC/ECE/Brier/akurasi
+satu urutan vs rata-rata, plus flip rate dan |ΔP| antar urutan; hasil ke
+`out/tta-audit.json`. Logika agregasinya diuji lokal dengan agent palsu yang
+sepenuhnya bias posisi: P(judi) 0,18 vs 0,82 antar urutan (flip 100%) menjadi
+0,50 setelah TTA. Belum dijalankan dengan model asli.
