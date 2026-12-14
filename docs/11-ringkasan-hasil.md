@@ -473,3 +473,20 @@ bukan pada layout atau grad_accum yang berbeda di antara keduanya. Langkah
 berikutnya yang bersih: jalankan mixture v2 dengan konfigurasi training v2 persis,
 lalu ubah satu-satunya variabel (mixture v3 saja), untuk memisahkan efek data dari
 efek max_len/batching.
+
+## 14. Notebook 07: E0 audit + E1 posisi 512 (2026-12-14)
+
+`notebooks/07-e0-audit-e1-posisi512.ipynb` dibuat untuk memisahkan tersangka utama
+dari docs/12:
+- **E0 (tanpa training, checkpoint v2 dari HF):** tiga kondisi pada subset judol
+  6.000 yang sama -- pertanyaan Inggris asli, pertanyaan Indonesia, dan opsi
+  ditukar urutannya. Yang dilaporkan: AUC/ECE tiap kondisi plus **flip rate**
+  (fraksi jawaban yang berubah saat opsi ditukar); flip rate tinggi berarti
+  jawaban ditentukan posisi, bukan konten (arXiv:2611.00496). Hasil ditulis ke
+  `out/e0-audit.json`.
+- **E1 (training):** mixture v3 tetap, tetapi `max_len=512` tanpa interpolasi,
+  sequential, batch tetap 8, akumulasi 4 (DDP 2 GPU, effective 64) -- satu
+  variabel yang membedakan run parallel-1024 (AUC 0,511) dari champion v2
+  (AUC 0,771). Varian nb06 sebelumnya juga menunjukkan kolaps (0,374) sehingga
+  posisi/konteks dan dinamika batch harus dipisahkan.
+Belum dijalankan di Kaggle.
