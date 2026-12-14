@@ -395,3 +395,12 @@ mekanis sebelum run penuh berikutnya:
 Belum dijalankan di Kaggle — efektivitasnya terhadap metrik holdout adalah
 pertanyaan run berikutnya, dibanding champion v2 (512, batch tetap 8,
 checkpointing penuh).
+
+**Bug batching token-budget (DDP abort, 2026-12-14):** run pertama dengan
+token-budget batching berakhir `ProcessGroupNCCL` abort / SIGABRT. Penyebab
+(dibuktikan simulasi lokal): jumlah micro-batch per epoch berbeda antar-rank
+karena panjang item di shard tiap rank berbeda (contoh 22 vs 23), sehingga di
+akhir epoch satu rank melakukan all-reduce sendirian dan NCCL membatalkan.
+Perbaikan: jumlah langkah disinkronkan dengan `all_reduce(MIN)` sebelum
+training, tiap rank memotong batch-nya ke jumlah itu, jadi semua rank
+melakukan jumlah backward/all-reduce yang sama.
