@@ -1,0 +1,4 @@
+tag,tipe,opsi,pertanyaan,label,mayoritas,label_mayoritas
+bahasa_id,choice,4,1600,4,0.25,indonesian
+judol_zero,choice,2,34916,2,0.842,bukan_judi
+nli_wrete,noul,2,300,2,0.61,True

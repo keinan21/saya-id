@@ -490,3 +490,34 @@ dari docs/12:
   (AUC 0,771). Varian nb06 sebelumnya juga menunjukkan kolaps (0,374) sehingga
   posisi/konteks dan dinamika batch harus dipisahkan.
 Belum dijalankan di Kaggle.
+
+## 15. Hasil notebook 07: E0 audit + E1 posisi 512 (2026-12-14)
+
+Artefak: `results-summary/v7-e0-e1-posisi512/`.
+
+### E0 audit pada checkpoint v2 (tanpa training, subset judol 6.000)
+
+| kondisi | AUC | akurasi | ECE | Brier | MCC |
+|---|---:|---:|---:|---:|---:|
+| pertanyaan Inggris | 0,784 | 0,575 | 0,058 | 0,230 | 0,271 |
+| pertanyaan Indonesia | **0,810** | 0,409 | 0,246 | 0,309 | 0,208 |
+| Inggris, opsi ditukar | **0,394** | 0,158 | 0,630 | 0,541 | −0,059 |
+
+**Flip rate en vs en_swap = 46,6%** dari 6.000 baris. Hampir separuh jawaban berubah hanya karena urutan dua opsi ditukar, dan setelah ditukar AUC jatuh di bawah acak. Ini bukti langsung bahwa keputusan model sangat bergantung posisi, bukan konten (bandingkan paper 2611.00496 dan 2611.31174). Ini juga menjelaskan mengapa AUC kita rapuh terhadap perubahan kecil: yang diukur sebagian adalah bias posisi.
+
+### E1 training (mixture v3, max_len 512 tanpa interpolasi, sequential, batch tetap)
+
+| | champion v2 | parallel+1024 | varian accum2 | **E1 (512, batch tetap)** |
+|---|---:|---:|---:|---:|
+| judol AUC penuh | 0,771 | 0,511 | 0,374 | **0,739** |
+| judol akurasi / MCC / ECE | 0,575 / 0,268 / **0,052** | 0,159 / 0,011 / 0,559 | 0,842 / 0,000 / 0,116 | 0,337 / 0,134 / 0,255 |
+| judol Indonesia subset AUC | 0,810 | 0,545 | 0,683 | **0,803** |
+| bahasa_id akurasi | 0,326 | 0,433 | 0,296 | 0,328 |
+| nli_wrete AUC | 0,540 | 0,589 | 0,514 | 0,539 |
+
+Bacaan apa adanya:
+- Mengembalikan 512 + sequential + batch tetap **memulihkan ranking judol** (0,511 → 0,739), hampir setara champion v2 (0,771). Artinya interpolasi posisi 1024 + dinamika token-budget adalah penyebab utama kejatuhan ranking, bukan head-nya.
+- Kalibrasi tetap buruk (ECE 0,255 vs 0,052 v2). Menggabungkan dengan E0: kalibrasinya rapuh karena keputusan memang bergantung posisi opsi; suhu global tidak bisa menutUP itu.
+- Tidak ada kemunduran di bahasa_id/NLI dibanding v2 (0,328 vs 0,326; 0,539 vs 0,540).
+
+Kesimpulan: E0 menaikkan prioritas previously-lowered "sensitivitas urutan" dari sumbu pinggiran menjadi masalah inti. Langkah berikutnya paling masuk akal: rata-ratakan probabilitas atas beberapa urutan opsi saat inferensi (permutation TTA) atau tree attention (2611.31174, order-invariance dengan ≤1,1 poin akurasi tanpa retraining), lalu ukur ulang AUC/ECE.

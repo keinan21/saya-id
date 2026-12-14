@@ -1,0 +1,6 @@
+{
+  "en": "  arm         tag    tipe     n  akurasi     ece  p_gold  top3  f1_macro  \\\n0  e0  judol_zero  choice  6000   0.5753  0.0577  0.5322   1.0     0.531   \n\n      mcc    auc   brier  \n0  0.2713  0.784  0.2297  ",
+  "id": "  arm         tag    tipe     n  akurasi     ece  p_gold  top3  f1_macro  \\\n0  e0  judol_zero  choice  6000   0.4092  0.2459   0.475   1.0    0.4019   \n\n      mcc     auc   brier  \n0  0.2082  0.8098  0.3088  ",
+  "en_swap": "  arm         tag    tipe     n  akurasi     ece  p_gold  top3  f1_macro  \\\n0  e0  judol_zero  choice  6000   0.1577  0.6304  0.2961   1.0    0.1363   \n\n      mcc     auc   brier  \n0 -0.0585  0.3935  0.5405  ",
+  "flip_rate_en_vs_swap": 0.4661666666666667
+}
