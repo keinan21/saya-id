@@ -1,0 +1,56 @@
+{
+  "dibuat": "2026-12-14 07:59:30",
+  "encoder": "indobenchmark/indobert-base-p1",
+  "encoder_kandidat": {
+    "id-lite": "indobenchmark/indobert-lite-base-p1",
+    "id-base": "indobenchmark/indobert-base-p1",
+    "id-tweet": "indolem/indobertweet-base-uncased"
+  },
+  "max_len": 1024,
+  "head_max_len": 256,
+  "torch": "2.11.0+cu130",
+  "gpu": 2,
+  "task_latih": [
+    "mafindo_hoax",
+    "soal_sd",
+    "indonli",
+    "hate_multilabel",
+    "emosi_emot",
+    "senti_smsa",
+    "ewallet_keluhan",
+    "kebencian_twitter",
+    "bank_digital",
+    "intent_massive",
+    "absa_hoasa",
+    "klik_clickbait",
+    "sms_spam",
+    "skd_casn",
+    "senti_nusax"
+  ],
+  "task_tahan": [
+    "bahasa_id",
+    "judol_zero",
+    "nli_wrete"
+  ],
+  "baris_latih": 43265,
+  "baris_tahan": 36816,
+  "gagal": {},
+  "ditolak": {
+    "hoax_berita": "kornwtp/hoaxnews hanya ~250 baris (<500, melanggar aturan docs/10); pauwdanny/indonesian_hoax_news_dataset berisi terjemahan bahasa Inggris (contoh: 'Spokesperson for the Ministry of Foreign Affairs ...')",
+    "hoax_lama": "kornwtp/hoaxnews (250 baris) dan pauwdanny (terjemahan Inggris) tetap ditolak; Mafindo dipakai sebagai gantinya di v2",
+    "absa_casa": "dipakai sebagai task tahan (domain mobil vs hotel), bukan latih",
+    "judol": "sengaja jadi task tahan; dipakai di bagian 7 (evaluasi)"
+  },
+  "arm_gagal": [
+    {
+      "arm": "gerbang1",
+      "tahap": "GAGAL pada ['spam jelas']",
+      "catatan": "transplant mentah tidak lulus; lanjut ke warmup sel 3d"
+    },
+    {
+      "arm": "warmup",
+      "tahap": "gerbang 3 GAGAL pada ['spam jelas']",
+      "catatan": "kepala belajar task latih (slice kalibrasi), judol zero-shot nyaris seri; lanjut fine-tune penuh, verdict dari holdout judol"
+    }
+  ]
+}

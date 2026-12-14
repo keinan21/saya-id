@@ -1,0 +1,16 @@
+tag,key_0,baris,tipe,opsi
+mafindo_hoax,mafindo_hoax,5997,noul,2.0
+soal_sd,soal_sd,5338,choice,4.0
+indonli,indonli,3997,choice,3.0
+hate_multilabel,hate_multilabel,3981,noul,2.0
+emosi_emot,emosi_emot,2995,choice,5.0
+senti_smsa,senti_smsa,2993,choice,3.0
+ewallet_keluhan,ewallet_keluhan,2976,score,3.0
+kebencian_twitter,kebencian_twitter,2934,choice,2.0
+bank_digital,bank_digital,2840,score,5.0
+intent_massive,intent_massive,2719,choice,60.0
+absa_hoasa,absa_hoasa,2283,score,3.0
+klik_clickbait,klik_clickbait,1500,noul,2.0
+sms_spam,sms_spam,1142,choice,3.0
+skd_casn,skd_casn,1070,choice,5.0
+senti_nusax,senti_nusax,500,choice,3.0

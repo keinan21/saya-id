@@ -414,3 +414,33 @@ LR yang sama. Varian ini mengembalikan `grad_accum=2` (±2.100 update) dan memak
 layout sequential (parallel off), sementara token-budget dan checkpointing parsial
 tetap aktif. Kalau judol pulih -> penyebabnya dinamika update; kalau tetap ~0,5 ->
 penyebabnya parallel layout atau mixture v3.
+
+## 12. Hasil run batching + parallel + 1024 + mixture v3 (2026-12-14) — dicatat apa adanya
+
+Artefak: `results-summary/v5-batching-parallel-1024/` (metrik, status, log latih;
+zip lengkap `saya-hasil.zip` ada di output kernel `muhammadyusufsintara/notebook7cce57710e`).
+
+Setelan run: `id-base`, DDP 2×T4, 3 epoch, token-budget batching (min lintas rank
+1.414 micro-batch/epoch), gradient checkpointing parsial, layout **parallel**
+(smoke OK), `max_len` 1.024, mixture v3 (15 dataset latih, 43.265 baris,
+79.527 item). Durasi latih DDP 44 menit. Avg loss per epoch: 0,6517 → 0,5230 → 0,4940.
+
+| task tahan | donor laya-ml | **run ini** | champion v2 |
+|---|---:|---:|---:|
+| bahasa_id akurasi (ECE) | 0,224 (0,352) | **0,433 (0,071)** | 0,326 |
+| nli_wrete AUC (akurasi) | 0,900 (0,833) | 0,589 (0,397) | 0,540 |
+| judol AUC (akurasi, ECE, Brier) | 0,731\* | **0,511** (0,159; 0,559; 0,447) | **0,771** (0,575; 0,052; 0,231) |
+| judol, pertanyaan Indonesia subset AUC | — | 0,545 | 0,810 |
+
+\*donor diukur pada subset 6.000, bukan penuh.
+
+Bacaan apa adanya: hasil ini **tidak seragam memburuk**. bahasa_id adalah yang terbaik
+sejauh ini, NLI sedikit di atas champion, tetapi transfer judol jatuh dari 0,771 ke
+0,511 (praktis acak) dan kalibrasinya buruk (ECE 0,559). Run ini mengubah beberapa
+variabel sekaligus dibanding v2 (layout parallel, max_len 1.024, mixture v3,
+token-budget batching, checkpointing parsial), jadi penyebabnya tidak bisa
+diatribusikan dari run ini saja. Varian nb06 dirancang untuk memisahkannya.
+
+Catatan mekanis: token-budget batching membuat micro-batch ±28 item sehingga dengan
+`grad_accum=4` total optimizer update dalam 3 epoch hanya ±1.050 (v2: ±2.486) pada LR
+yang sama.

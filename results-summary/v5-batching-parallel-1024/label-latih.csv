@@ -1,0 +1,16 @@
+tag,tipe,opsi,pertanyaan,label,mayoritas,label_mayoritas
+absa_hoasa,score,3,22821,3,0.806,1
+bank_digital,score,5,2840,5,0.211,0
+emosi_emot,choice,5,2995,5,0.254,anger
+ewallet_keluhan,score,3,2976,3,0.396,0
+hate_multilabel,noul,2,19905,2,0.692,False
+indonli,choice,3,3997,3,0.334,bertentangan
+intent_massive,choice,60,2719,60,0.018,quirky general
+kebencian_twitter,choice,2,2934,2,0.506,hate
+klik_clickbait,noul,2,1500,2,0.581,False
+mafindo_hoax,noul,2,5997,2,0.5,False
+senti_nusax,choice,3,500,3,0.384,negative
+senti_smsa,choice,3,2993,3,0.589,positive
+skd_casn,choice,5,1070,5,0.758,B
+sms_spam,choice,3,1142,3,0.497,normal
+soal_sd,choice,4,5338,4,0.424,B

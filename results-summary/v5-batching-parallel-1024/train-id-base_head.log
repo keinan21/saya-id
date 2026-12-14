@@ -1,0 +1,111 @@
+
+*****************************************
+Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+*****************************************
+patch masker parallel untuk BERT: True
+patch masker parallel untuk BERT: True
+micro-batch per epoch (min lintas rank): 1414
+Starting 2xT4 DDP training: 79326 train items (400 held out for calibration) | 39663 per rank | 3 epochs
+token-budget: 1414 micro-batch/epoch (budget 8192 token padded, maks 32 item)
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+/kaggle/working/sysone-id/train_ddp.py:208: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  scheduler.step()
+/kaggle/working/sysone-id/train_ddp.py:208: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  scheduler.step()
+  Epoch 1/3 | Step 50 | Loss: 0.9579 | LR: 2.50e-05
+  Epoch 1/3 | Step 100 | Loss: 0.2836 | LR: 2.50e-05
+  Epoch 1/3 | Step 150 | Loss: 0.4443 | LR: 2.49e-05
+  Epoch 1/3 | Step 200 | Loss: 0.4702 | LR: 2.49e-05
+  Epoch 1/3 | Step 250 | Loss: 0.8908 | LR: 2.48e-05
+  Epoch 1/3 | Step 300 | Loss: 1.2141 | LR: 2.47e-05
+  Epoch 1/3 | Step 350 | Loss: 0.8038 | LR: 2.46e-05
+  Epoch 1/3 | Step 400 | Loss: 0.4962 | LR: 2.45e-05
+  Epoch 1/3 | Step 450 | Loss: 0.4587 | LR: 2.43e-05
+  Epoch 1/3 | Step 500 | Loss: 1.2368 | LR: 2.42e-05
+  Epoch 1/3 | Step 550 | Loss: 0.3762 | LR: 2.40e-05
+  Epoch 1/3 | Step 600 | Loss: 0.6778 | LR: 2.38e-05
+  Epoch 1/3 | Step 650 | Loss: 0.8296 | LR: 2.36e-05
+  Epoch 1/3 | Step 700 | Loss: 0.3514 | LR: 2.34e-05
+  Epoch 1/3 | Step 750 | Loss: 0.4950 | LR: 2.32e-05
+  Epoch 1/3 | Step 800 | Loss: 0.0961 | LR: 2.30e-05
+  Epoch 1/3 | Step 850 | Loss: 0.9685 | LR: 2.27e-05
+  Epoch 1/3 | Step 900 | Loss: 0.5103 | LR: 2.24e-05
+  Epoch 1/3 | Step 950 | Loss: 0.9248 | LR: 2.22e-05
+  Epoch 1/3 | Step 1000 | Loss: 0.5678 | LR: 2.19e-05
+  Epoch 1/3 | Step 1050 | Loss: 0.4594 | LR: 2.16e-05
+  Epoch 1/3 | Step 1100 | Loss: 0.5491 | LR: 2.12e-05
+  Epoch 1/3 | Step 1150 | Loss: 0.0321 | LR: 2.09e-05
+  Epoch 1/3 | Step 1200 | Loss: 0.9812 | LR: 2.06e-05
+  Epoch 1/3 | Step 1250 | Loss: 0.9259 | LR: 2.02e-05
+  Epoch 1/3 | Step 1300 | Loss: 0.2860 | LR: 1.99e-05
+  Epoch 1/3 | Step 1350 | Loss: 0.2871 | LR: 1.95e-05
+  Epoch 1/3 | Step 1400 | Loss: 0.6869 | LR: 1.91e-05
+=== Epoch 1/3 Completed in 860.8s | Avg Loss: 0.6517 ===
+/usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+  Saved rolling checkpoint (epoch 1/3) to /kaggle/working/sysone-id/ft/id-base/checkpoint_latest
+  Epoch 2/3 | Step 50 | Loss: 0.2017 | LR: 1.86e-05
+  Epoch 2/3 | Step 100 | Loss: 0.8943 | LR: 1.82e-05
+  Epoch 2/3 | Step 150 | Loss: 0.7793 | LR: 1.78e-05
+  Epoch 2/3 | Step 200 | Loss: 0.4953 | LR: 1.74e-05
+  Epoch 2/3 | Step 250 | Loss: 0.0931 | LR: 1.70e-05
+  Epoch 2/3 | Step 300 | Loss: 0.8086 | LR: 1.65e-05
+  Epoch 2/3 | Step 350 | Loss: 0.5132 | LR: 1.61e-05
+  Epoch 2/3 | Step 400 | Loss: 0.2255 | LR: 1.57e-05
+  Epoch 2/3 | Step 450 | Loss: 0.7425 | LR: 1.53e-05
+  Epoch 2/3 | Step 500 | Loss: 0.6121 | LR: 1.48e-05
+  Epoch 2/3 | Step 550 | Loss: 0.4000 | LR: 1.44e-05
+  Epoch 2/3 | Step 600 | Loss: 0.1029 | LR: 1.39e-05
+  Epoch 2/3 | Step 650 | Loss: -0.0673 | LR: 1.35e-05
+  Epoch 2/3 | Step 700 | Loss: 0.9653 | LR: 1.30e-05
+  Epoch 2/3 | Step 750 | Loss: 0.5049 | LR: 1.26e-05
+  Epoch 2/3 | Step 800 | Loss: 0.1636 | LR: 1.21e-05
+  Epoch 2/3 | Step 850 | Loss: 0.7907 | LR: 1.17e-05
+  Epoch 2/3 | Step 900 | Loss: 1.1495 | LR: 1.13e-05
+  Epoch 2/3 | Step 950 | Loss: 1.7852 | LR: 1.08e-05
+  Epoch 2/3 | Step 1000 | Loss: 0.5620 | LR: 1.04e-05
+  Epoch 2/3 | Step 1050 | Loss: 0.8438 | LR: 9.97e-06
+  Epoch 2/3 | Step 1100 | Loss: 0.6217 | LR: 9.53e-06
+  Epoch 2/3 | Step 1150 | Loss: 0.9551 | LR: 9.12e-06
+  Epoch 2/3 | Step 1200 | Loss: -0.0263 | LR: 8.69e-06
+  Epoch 2/3 | Step 1250 | Loss: 0.9909 | LR: 8.29e-06
+  Epoch 2/3 | Step 1300 | Loss: 0.4750 | LR: 7.87e-06
+  Epoch 2/3 | Step 1350 | Loss: 0.8880 | LR: 7.49e-06
+  Epoch 2/3 | Step 1400 | Loss: 0.9538 | LR: 7.08e-06
+=== Epoch 2/3 Completed in 1719.7s | Avg Loss: 0.5230 ===
+  Saved rolling checkpoint (epoch 2/3) to /kaggle/working/sysone-id/ft/id-base/checkpoint_latest
+  Epoch 3/3 | Step 50 | Loss: 0.3236 | LR: 6.59e-06
+  Epoch 3/3 | Step 100 | Loss: 0.5877 | LR: 6.21e-06
+  Epoch 3/3 | Step 150 | Loss: 0.5385 | LR: 5.86e-06
+  Epoch 3/3 | Step 200 | Loss: 0.3615 | LR: 5.49e-06
+  Epoch 3/3 | Step 250 | Loss: 0.6808 | LR: 5.17e-06
+  Epoch 3/3 | Step 300 | Loss: 0.6896 | LR: 4.82e-06
+  Epoch 3/3 | Step 350 | Loss: 0.2441 | LR: 4.51e-06
+  Epoch 3/3 | Step 400 | Loss: 0.2941 | LR: 4.19e-06
+  Epoch 3/3 | Step 450 | Loss: 0.3187 | LR: 3.91e-06
+  Epoch 3/3 | Step 500 | Loss: 1.2899 | LR: 3.61e-06
+  Epoch 3/3 | Step 550 | Loss: 0.7967 | LR: 3.35e-06
+  Epoch 3/3 | Step 600 | Loss: 0.5179 | LR: 3.09e-06
+  Epoch 3/3 | Step 650 | Loss: 0.2718 | LR: 2.85e-06
+  Epoch 3/3 | Step 700 | Loss: 0.7885 | LR: 2.61e-06
+  Epoch 3/3 | Step 750 | Loss: 0.4051 | LR: 2.41e-06
+  Epoch 3/3 | Step 800 | Loss: 0.5203 | LR: 2.20e-06
+  Epoch 3/3 | Step 850 | Loss: 0.3100 | LR: 2.02e-06
+  Epoch 3/3 | Step 900 | Loss: 0.6697 | LR: 1.84e-06
+  Epoch 3/3 | Step 950 | Loss: 0.5372 | LR: 1.69e-06
+  Epoch 3/3 | Step 1000 | Loss: 0.5136 | LR: 1.54e-06
+  Epoch 3/3 | Step 1050 | Loss: 0.7679 | LR: 1.42e-06
+  Epoch 3/3 | Step 1100 | Loss: 0.1314 | LR: 1.31e-06
+  Epoch 3/3 | Step 1150 | Loss: 0.2621 | LR: 1.22e-06
+  Epoch 3/3 | Step 1200 | Loss: 0.6893 | LR: 1.14e-06
+  Epoch 3/3 | Step 1250 | Loss: 0.2419 | LR: 1.08e-06
+  Epoch 3/3 | Step 1300 | Loss: 0.2306 | LR: 1.04e-06
+  Epoch 3/3 | Step 1350 | Loss: -0.1450 | LR: 1.01e-06
+  Epoch 3/3 | Step 1400 | Loss: 0.4671 | LR: 1.00e-06
+=== Epoch 3/3 Completed in 2578.1s | Avg Loss: 0.4940 ===
+  Saved rolling checkpoint (epoch 3/3) to /kaggle/working/sysone-id/ft/id-base/checkpoint_latest
+
+Fitting post-training calibration temperatures...
+Fitted calibration temperatures (choice, score, noul): [1.35, 1.104, 1.246]
+Model successfully saved to /kaggle/working/sysone-id/ft/id-base!
