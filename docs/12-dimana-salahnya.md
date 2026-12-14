@@ -147,3 +147,24 @@ jawaban diam-diam.
 Kriteria berhenti menebak: kalau E1 memulihkan AUC ≥ 0,7, penyebab utamanya posisi/
 konteks. Kalau E1 tetap ≤ 0,55 sedangkan E3 di v2 tetap 0,81, penyebabnya bukan
 arsitektur head melainkan kombinasi data/bahasa/batch, dan fokus pindah ke sana.
+
+## Sapuan lanjutan: decision model untuk bahasa tertentu (2026-12-14)
+
+Pencarian khusus "System One / typed decision model untuk satu bahasa" menemukan
+beberapa karya yang sangat relevan, termasuk yang berbahasa Indonesia:
+
+| karya | inti | relevansi untuk Saya |
+|---|---|---|
+| **Does System One Transfer?** (arXiv:2610.14112, Fadli dkk. 2026) | Evaluasi Jev & Laya-multilingual pada bahasa daerah Indonesia (NusaX-senti 12 bahasa, NusaTranslation 7). Jev lebih sering benar bila kalimat dekat leksikal ke Indonesia; memberi terjemahan Indonesia menaikkan akurasi sampai 37,2 poin; ECE tidak memburuk di bahasa daerah tetapi **AURC memburuk** (confidence kurang memisahkan benar/salah); classifier yang dilatih butuh >500 label/bahasa untuk menyamai Jev zero-shot di 9/10 bahasa NusaX; cascade Jev→IndoBERT berbasis confidence menyamai atau melampaui sistem terbaik | Paper System One Indonesia yang menentukan klaim kita. Pesan pentingnya: probabilitas bisa "jujur secara rata-rata" tapi ranking errornya melemah di luar bahasa latih. Ini pola yang sama dengan kolaps judol kita: ECE bisa wajar, AUC yang rusak |
+| **Naluri** (HF jerichosiahaya/Naluri-561M-encoder, 279M/308M/561M) | Keluarga decision model kecil multibahasa di XLM-R/mmBERT; "Naluri" = bahasa Indonesia untuk instinct. System One Bench: 561M indeks 64,9, ECE 0,024; MASSIVE intent (ar) 76,5; lemah di opsi banyak (Banking77 36,5) karena 192-token option budget | Bukti bahwa keluarga model keputusan kecil multibahasa memang tren yang hidup. Kelemahan "opsi banyak" persis yang kita alami di MASSIVE |
+| **XDecideBench** (arXiv:2611.01370) | Benchmark typed decision 122 bahasa (9 suite). Ambang yang di-fit di Inggris untuk 5% error justru melebihi target error di XNLI bahasa lain, bahkan Jerman/Prancis. Model terbaik di satu suite bukan yang terbaik di suite lain | Dukungan kuat untuk temuan kita: ambang 0,5 global tidak sahih; kalibrasi harus per bahasa/suite |
+| **Lost in Translation, Not in Confidence** (arXiv:2611.33307) | 25 decision model open, 17 task, 14 bahasa. Indonesia hanya kehilangan ±2,3 poin akurasi, tetapi confidence turun separuh lebih sedikit; fine-tune beberapa ribu item bahasa target mempersempit, tidak menutup, celah | Indonesia termasuk bahasa "mudah" untuk model multibahasa; jadi kolaps judol kita lebih mungkin soal data/head/posisi daripada bahasa |
+| **Confidence Is Not a Promise** (arXiv:2610.36311) | Audit 190 evaluasi: ambang point-estimate gagal menjaga janji akurasi; Jev kehilangan sampai 9,4 poin per locale, terbanyak di Jawa | Metodologi evaluasi yang harus kita tiru (bukan ambang naif) |
+| **Chinese-Jev** (arXiv:2609.36965) | Resep decision model khusus satu bahasa: pipeline data tunggal -> target probabilitas, backbone encoder ringan, pretrain umum 10 juta contoh lalu fine-tune domain (medis/hukum/keuangan), INT8 on-device, CJ-Bench | Template paling lengkap untuk "decision model bahasa tertentu". Selisihnya: mereka 10 juta contoh latih; kita 79 ribu. Jadi skala data adalah batas nyata kita, bukan arsitektur |
+| **laya-idjvsuen** (GitHub muhfalihr/laya-idjvsuen; model faall7479/laya-idjvsuen-v1/v3/v4) | Fine-tune Laya untuk Indonesia/Jawa/Sunda/Inggris + code-switching. MASSIVE intent 60 kelas: id 86,2%, jv 80,5%, su 77,2%; NusaX sentimen 76–87%; ECE turun | Bukti terdekat bahwa jalur kita (head Laya di atas data Indonesia) memang bisa menghasilkan model yang berguna. Angka MASSIVE 60-kelas 86% adalah target realistis untuk mixture kita |
+| **Are typed decision models invariant to the language of their options?** (OSF pre-registration) | 48 model, 6 bahasa, manipulasi hanya bahasa opsi/keys/deskripsi | Protokol yang bisa kita contek untuk menguji apakah kolaps judol sebagian artefak bahasa pertanyaan/opsi |
+
+Implikasi untuk rencana uji di atas: prioritas E3 (bahasa pertanyaan) naik, dan kita
+punya pembanding eksternal yang jelas (laya-idjvsuen untuk MASSIVE 60 kelas; Naluri
+untuk opsi banyak). Tidak ada satu pun karya ini yang memakai encoder IndoBERT untuk
+typed decision, jadi posisi Saya tetap unik: kepala keputusan Laya di atas IndoBERT.
