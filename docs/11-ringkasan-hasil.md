@@ -608,3 +608,11 @@ dengan **readout kode opsi** di decoder, bukan kepala marker Laya.
   Konverter diuji lokal: baris multi-pertanyaan pecah jadi beberapa item, gold yang
   tidak ada di daftar opsi dibuang.
 Belum dijalankan di Kaggle.
+
+**Perbaikan nb09 sebelum run kedua:** sel mixture pertama membawa dependensi yang
+tidak lengkap (`GH`, `q_choice`, `pilih`) dan sel judol yang diambil dari nb07
+ternyata satu sel dengan kode rakit mixture (12KB) sehingga menanam referensi
+`MIX` yang tidak ada di nb09. Kedua sel diganti: helper nb02 + builder + loop
+konversi, dan loader/split judol mandiri. Diuji lokal: split judol
+43.566 mentah -> 34.707 unik (4 kelompok bentrok dibuang) -> train 24.295 /
+dev 5.206 / test 5.206, dengan assert anti-bocor.
