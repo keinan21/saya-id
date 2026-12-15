@@ -656,3 +656,12 @@ mixture, semakin jauh dari judol. AUC zero-shot 0,8646 adalah ranking judol terb
 yang pernah dicatat proyek ini (subset berimbang 826/826 -- belum sebanding langsung
 dengan AUC Saya 0,771 di 34.916 baris tak berimbang). Adapter ada di out/lora untuk
 task yang dilatih; untuk judol, model zero-shot lebih baik.
+
+**Klarifikasi zip nb09 + rincian aux dev:** zip hasil hanya 808 byte karena kode zip
+memakai `OUT.glob("*")` satu level, sehingga folder `out/lora/` dan
+`out/lora-tokenizer/` masuk sebagai entri direktori kosong (adapter 17,6M ada di
+Kaggle, tidak ikut zip). Sudah diperbaiki menjadi `rglob` khusus file. Rincian aux dev
+sesudah LoRA: lazada 0,0767 -> 0,5000, hoaks 0,11 -> 0,6833, **indolaw 0,3533 ->
+0,2333 (turun)**, makro 0,18 -> 0,4722 -- jadi LoRA menolong dua task dan merusak yang
+ketiga, sementara judol (0,8646 -> 0,4650) ikut rusak. Adapter bisa diunduh dari output
+kernel dengan pola `out/lora`.
