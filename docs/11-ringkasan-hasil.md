@@ -588,3 +588,19 @@ Artefak: `results-summary/v8-uji-klaim/uji-klaim.csv`. Checkpoint v2 dibekukan, 
 Catatan metrik (kejujuran internal): pada baris K, kolom `akurasi` adalah kesepakatan antara ambang p_gold dan jawaban benar multi-kelas, **bukan** akurasi multi-kelas; yang bisa dibaca langsung dari tabel adalah P(gold) dan AUC ranking. Tetap sama kesimpulannya: P(gold) Saya ≈ 1/K berarti opsi benar tidak dibedakan.
 
 Kesimpulan: klaim "menerima pertanyaan dan opsi baru dengan probabilitas yang bisa dipakai" **tidak berdiri** untuk Saya dalam baterai ini; donor Laya justru menunjukkan format decision model-nya mampu. Artinya kelemahan spesifik ada di Saya (data/encoder/head-nya), bukan pada ide decision model. Ini konsisten dengan hasil battle aux3 (Saya kalah dari donor/Julia/classifier) dan memperkuat diagnosis docs/12: masalah Saya adalah transfer di luar mixture latihnya, bukan format pertanyaannya.
+
+## 19. Notebook 09: Sailor readout (gaya Karpo/OpenJev)
+
+`notebooks/09-sailor-readout.ipynb` (19 sel) dibangun atas usul pengguna: decision model
+dengan **readout kode opsi** di decoder, bukan kepala marker Laya.
+- Backbone: `sail/Sailor2-1B-Pre` (Qwen2 988M, hidden 896, 48 layer, Apache-2.0,
+  15 bahasa termasuk id/jv/su), dilatih dengan **LoRA** (r=16, q/k/v/o + MLP).
+- Kode opsi: `A–Z, a–z, 0–9` terverifikasi sebagai satu token di tokenizer Sailor
+  (diuji lokal dengan `tokenizers`); dengan awalan spasi hanya 52 huruf, jadi batas
+  aman 52 opsi per pertanyaan (aux3 dan judol semuanya ≤5).
+- Skor opsi = softmax terbatas pada logits token kode opsi di posisi jawab;
+  loss = cross-entropy atas kode opsi yang diberikan.
+- Baseline zero-shot readout (model mentah) diukur sebelum LoRA, lalu sesudahnya,
+  pada subset judol 2.000 dan dev aux3 (300 baris per dataset).
+- Data latih: three clean datasets (indolaw/lazada/hoaks); judol hanya untuk uji.
+Belum dijalankan di Kaggle.
