@@ -665,3 +665,13 @@ sesudah LoRA: lazada 0,0767 -> 0,5000, hoaks 0,11 -> 0,6833, **indolaw 0,3533 ->
 0,2333 (turun)**, makro 0,18 -> 0,4722 -- jadi LoRA menolong dua task dan merusak yang
 ketiga, sementara judol (0,8646 -> 0,4650) ikut rusak. Adapter bisa diunduh dari output
 kernel dengan pola `out/lora`.
+
+## 20. Notebook 10: uji umum dataset tak terlihat, sebelum vs sesudah fine-tune
+
+`notebooks/10-uji-umum-unseen-sebelum-sesudah.ipynb` (17 sel) menjawab klaim "model umum"
+secara langsung: checkpoint `keinan21/saya-base-v2` diukur zero-shot pada
+MASSIVE scenario (18 kelas, label berbeda dari intent yang dilatih) dan
+Eco-discourse X (sentimen 3 kelas berimbang) -- keduanya tidak ada di mixture latih --
+lalu di-fine-tune pada mixture 15 task yang sama (sequential, 512, 2 epoch, satu GPU),
+lalu diukur ulang dengan baterai identik. Tabel akhir = akurasi/ECE per arena
+sebelum vs sesudah. Semua angka dilaporkan. Belum dijalankan di Kaggle.
