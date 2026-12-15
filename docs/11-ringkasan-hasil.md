@@ -572,3 +572,19 @@ Pembanding tiap kondisi: donor `laya-multilingual` dan mayoritas. Divalidasi lok
 kolom MASSIVE scenario (`text`/`label_text`), parsing eco (separator `;`, BOM),
 helper metrik dengan data sintetis, dan satu bug `read_csv(errors=...)` yang
 diperbaiki menjadi `encoding_errors`. Belum dijalankan di Kaggle.
+
+## 18. Uji klaim notebook 08 (2026-12-15) — mayoritas negatif untuk Saya
+
+Artefak: `results-summary/v8-uji-klaim/uji-klaim.csv`. Checkpoint v2 dibekukan, tanpa training.
+
+| uji | Saya | donor laya-ml | bacaan |
+|---|---:|---:|---|
+| A opsi baru (MASSIVE scenario 18 kelas, akurasi) | **0,028** (top3 0,15) | 0,392 (top3 0,69) | Saya di bawah acak (1/18 = 0,056); donor jauh di atas. Flip swap: 0,214 vs 0,294 |
+| B tipe baru (`noul` intent X, AUC pasangan) | **0,332** | 0,757 | Saya terbalik (di bawah 0,5); donor jelas. Selisih rata P(true): −0,057 vs +0,224 |
+| C P(gold) pada K=4/8/16/32/60 | 0,27 / 0,12 / 0,06 / 0,03 / 0,02 | 0,73 / 0,64 / 0,53 / 0,37 / 0,30 | probabilitas Saya turun ke 1/K (acak); donor tetap di atas acak |
+| C janji akurasi (ambang dari separuh dev) | cakupan 0,27 lalu 0 (K32/K60 tidak ada baris lolos); akurasi tercapai 0,17/0,34/0,83 | cakupan 0,37–0,86; akurasi tercapai 0,75–0,98 | janji akurasi Saya gagal di semua K |
+| D domain baru (eco X, akurasi 3 kelas) | 0,428 | 0,486 | keduanya lemah (acak 0,33); donor unggul tipis |
+
+Catatan metrik (kejujuran internal): pada baris K, kolom `akurasi` adalah kesepakatan antara ambang p_gold dan jawaban benar multi-kelas, **bukan** akurasi multi-kelas; yang bisa dibaca langsung dari tabel adalah P(gold) dan AUC ranking. Tetap sama kesimpulannya: P(gold) Saya ≈ 1/K berarti opsi benar tidak dibedakan.
+
+Kesimpulan: klaim "menerima pertanyaan dan opsi baru dengan probabilitas yang bisa dipakai" **tidak berdiri** untuk Saya dalam baterai ini; donor Laya justru menunjukkan format decision model-nya mampu. Artinya kelemahan spesifik ada di Saya (data/encoder/head-nya), bukan pada ide decision model. Ini konsisten dengan hasil battle aux3 (Saya kalah dari donor/Julia/classifier) dan memperkuat diagnosis docs/12: masalah Saya adalah transfer di luar mixture latihnya, bukan format pertanyaannya.
