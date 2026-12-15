@@ -602,5 +602,9 @@ dengan **readout kode opsi** di decoder, bukan kepala marker Laya.
   loss = cross-entropy atas kode opsi yang diberikan.
 - Baseline zero-shot readout (model mentah) diukur sebelum LoRA, lalu sesudahnya,
   pada subset judol 2.000 dan dev aux3 (300 baris per dataset).
-- Data latih: three clean datasets (indolaw/lazada/hoaks); judol hanya untuk uji.
+- Data latih: **mixture lengkap 15 task** (builder yang sama dengan notebook 02),
+  dikonversi per pertanyaan ke item readout (state, satu pertanyaan, opsi, target),
+  dibatasi `MAX_ITEM_LATIH = 15.000` agar LoRA 1B di T4 tractable. Judol hanya untuk uji.
+  Konverter diuji lokal: baris multi-pertanyaan pecah jadi beberapa item, gold yang
+  tidak ada di daftar opsi dibuang.
 Belum dijalankan di Kaggle.
