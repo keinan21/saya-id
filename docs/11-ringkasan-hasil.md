@@ -616,3 +616,11 @@ ternyata satu sel dengan kode rakit mixture (12KB) sehingga menanam referensi
 konversi, dan loader/split judol mandiri. Diuji lokal: split judol
 43.566 mentah -> 34.707 unik (4 kelompok bentrok dibuang) -> train 24.295 /
 dev 5.206 / test 5.206, dengan assert anti-bocor.
+
+**Perbaikan nb09 (run ketiga):** `get_peft_model` gagal karena `torchao` bawaan
+Kaggle 0.10.0 ditolak PEFT (butuh >0.16). Solusi: sel instalasi melepas
+`torchao` sehingga PEFT melewati dispatcher itu (lebih aman daripada memaksa
+versi baru yang bisa bentrok dengan torch 2.11). `torch_dtype` juga diganti
+`dtype` (deprecated di transformers 5). Saat run itu mixture sudah berhasil
+dibangun: 78.063 item readout -> disubsample 15.000 (14 tag), split judol
+test 5.206, dan 52 kode opsi terverifikasi satu token.
