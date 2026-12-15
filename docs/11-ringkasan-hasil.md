@@ -639,3 +639,20 @@ huruf secara konstruksi sudah memakai baris LM-head (logits token kode), jadi bu
 "inisialisasi head dari LM-head" di docs/13 otomatis terpenuhi. Koreksi prior EM
 belum dipasang: butuh ambang dev judol yang sah, sementara evaluasi saat ini hanya
 melaporkan AUC (tanpa ambang).
+
+**Hasil nb09 lengkap (2026-12-15):** LoRA di Sailor2-1B-Pre selama 151 menit
+(470 update, 15.000 item mixture, 52 kode opsi) memperlihatkan trade-off yang bersih:
+
+| arm | judol AUC | judol ECE | aux dev makro |
+|---|---:|---:|---:|
+| sailor zero-shot | **0,8646** | **0,1616** | 0,1800 |
+| sailor + LoRA mixture | 0,4650 | 0,3456 | **0,4722** |
+
+LoRA belajar task latih dengan jelas (aux dev 2,6×) tetapi menghancurkan transfer
+judol: rata-rata P(judi) jatuh 0,618 -> 0,160, mengikuti distribusi label mixture.
+Ini konsisten dengan arXiv:2610.26325 (decision training task-dependent, bisa
+merusak kalibrasi di luar task latih) dan dengan pola Saya: semakin banyak latihan
+mixture, semakin jauh dari judol. AUC zero-shot 0,8646 adalah ranking judol terbaik
+yang pernah dicatat proyek ini (subset berimbang 826/826 -- belum sebanding langsung
+dengan AUC Saya 0,771 di 34.916 baris tak berimbang). Adapter ada di out/lora untuk
+task yang dilatih; untuk judol, model zero-shot lebih baik.
