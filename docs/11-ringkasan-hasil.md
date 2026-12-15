@@ -624,3 +624,10 @@ versi baru yang bisa bentrok dengan torch 2.11). `torch_dtype` juga diganti
 `dtype` (deprecated di transformers 5). Saat run itu mixture sudah berhasil
 dibangun: 78.063 item readout -> disubsample 15.000 (14 tag), split judol
 test 5.206, dan 52 kode opsi terverifikasi satu token.
+
+**Perbaikan nb09 (run keempat, OOM):** `lm_head` dihitung untuk seluruh vocab di semua
+posisi (>6 GiB) sehingga CUDA OOM di T4 saat step pertama. Sekarang hidden state
+diambil dulu, lalu `lm_head` hanya diterapkan pada posisi jawab tiap baris; state
+dipotong 4.000 karakter agar panjang sekuens terbatas. Zero-shot sebelum OOM:
+subset judol berimbang 826/826, AUC 0,8646, akurasi 0,5018 (ambang 0,5 meleset,
+P(judi) rata 0,618), ECE 0,1616; aux dev makro 0,1789.
