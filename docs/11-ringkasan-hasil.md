@@ -631,3 +631,11 @@ diambil dulu, lalu `lm_head` hanya diterapkan pada posisi jawab tiap baris; stat
 dipotong 4.000 karakter agar panjang sekuens terbatas. Zero-shot sebelum OOM:
 subset judol berimbang 826/826, AUC 0,8646, akurasi 0,5018 (ambang 0,5 meleset,
 P(judi) rata 0,618), ECE 0,1616; aux dev makro 0,1789.
+
+**Augmentasi urutan opsi (nb09, menerapkan docs/13):** tiap item latih disajikan dua
+kali dengan permutasi opsi acak dan target dipetakan ke indeks baru (resep OpenJev:
+flip rate 18,5% -> 2,3%; Karpo juga mengacak urutan opsi saat training). Head readout
+huruf secara konstruksi sudah memakai baris LM-head (logits token kode), jadi butir
+"inisialisasi head dari LM-head" di docs/13 otomatis terpenuhi. Koreksi prior EM
+belum dipasang: butuh ambang dev judol yang sah, sementara evaluasi saat ini hanya
+melaporkan AUC (tanpa ambang).
