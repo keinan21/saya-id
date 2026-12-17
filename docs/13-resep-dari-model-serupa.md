@@ -91,3 +91,46 @@ kita pasang tanpa training ulang, dan lebih masuk akal daripada mengutak-atik am
 Tidak satu pun paper di atas memakai IndoBERT atau Bahasa Indonesia sebagai arena utama,
 jadi hasilnya adalah panduan resep, bukan bukti untuk Saya. Semua butir di atas harus
 diuji sebagai run terpisah dengan satu variabel.
+
+## Hasil riset: kapasitas 124M dan praktik DAPT (2026-12-17)
+
+Dua lane librarian. Ringkasan dengan angka dari paper; sitasi di bawah.
+
+### Kapasitas: 124M jauh dari penuh
+- Chinchilla (arXiv:2203.15556): optimal ±20 token/parameter -> 124,5M ≈ 2,49 miliar
+  token. Indo4B (23,43 GB) kira-kira 1,6-2,4x titik itu; 30-50M tambahan hanya 1-2%.
+- Memorization ±2 bit/parameter (arXiv:2404.05405) -> 124M ≈ 31 MB pengetahuan;
+  informasi unik 30-50M token jauh di bawah itu.
+- Tidak ada plateau keras; kualitas masih naik sampai 10.000 token/parameter
+  (arXiv:2401.00448, abstrak), repetisi <=4 epoch hampir setara data unik
+  (arXiv:2305.16264, abstrak).
+
+### DAPT BERT-class: dosis dan gain
+- Don't Stop Pretraining (arXiv:2004.10964): 2,11-8,10 miliar token per domain pada
+  RoBERTa-base; gain task median +1,5 (rata-rata +2,75; ACL-ARC +12,4; AGNews 0).
+- BioBERT 4,5B kata; SciBERT 3,17B token (+2,11 F1); Legal-BERT 12GB (~40 epoch;
+  gain 0,2-2,5 poin); ClinicalBERT 2M catatan.
+- TAPT: 27MB (~7M token) -> F1 83,4 vs DAPT 47GB -> 82,5 (Tabel 9 DSP). Kualitas
+  korpus task lebih penting daripada volume.
+- Pengetahuan vs gaya: continued pretraining lemah menaikkan akurasi pengetahuan
+  (KnowLLM 2024, 2024.knowllm-1.9); adaptasi topik+gaya menyumbang sebagian besar
+  perubahan loss (Zhang & Wu, ICLR 2024). MLM loss domain turun bukan bukti paham.
+- Kasus 30-50M token untuk model yang sudah melihat 23GB: tidak ada studi langsung
+  [X]. Bukti terdekat: gain loss domain sudah terlihat di 50M token pada Llama 1B/3B,
+  terbesar <200M (arXiv:2512.12384, preprint).
+
+### Forgetting dan resep
+- Lupa terukur tanpa replay; replay 1% sudah membantu, 5% (weak shift) / 25% (strong
+  shift) menyamai retraining, 50% justru menghambat (arXiv:2403.08763).
+- Negative transfer nyata: HyperPartisan 86,6 -> 76,4 saat adaptasi ke domain tak relevan.
+- Resep: LR 2e-5..1e-4 (batch 256-512), warmup 5-6%, 1 epoch dulu (tambah hanya bila dev
+  naik), masking 15%, replay 5% Indo4B, DAPT lalu TAPT, ukur dengan (i) dev downstream,
+  (ii) benchmark umum Indonesia sebelum/sesudah, (iii) probing; baseline wajib
+  tanpa-DAPT vs DAPT vs DAPT+TAPT.
+
+### Implikasi untuk keputusan "pindah ke indobert-large"
+DAPT bukan alasan untuk pindah: 124M tidak dibatasi kapasitas untuk data sebanyak itu.
+Yang dibatasi adalah kemampuan generalisasi ke opsi/tipe pertanyaan baru (uji klaim),
+dan untuk itu bukti tetap menunjuk kapasitas/keragaman backbone. Urutan murah:
+DAPT ringan dulu (30-50M token, 1 epoch, replay) -> ukur baterai klaim -> baru
+putuskan large+proyeksi atau mmBERT-base.
