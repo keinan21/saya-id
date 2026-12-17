@@ -734,3 +734,11 @@ masalahnya generalisasi; kalau dua-duanya acak, ada bug di prompt/encoding.
 Estimasi: DAPT ±4 jam di T4 + battery ±20 menit. Belum dijalankan.
 Catatan metodologis: proyeksi adalah variabel tambahan di atas large (harus
 ditulis di laporan), dan battery memakai jawab() satu baris per forward.
+
+**nb11 DAPT diparalelkan (2026-12-17):** DAPT dijalankan sebagai DDP dua GPU
+(`torchrun --nproc_per_node=min(2,N_GPU)`), pola yang sama dengan notebook 02:
+blok data disimpan ke disk, tiap rank membaca file yang sama lalu mengambil shard
+`mine = blok[rank::world]` setelah dipotong ke kelipatan world size (jumlah
+backward sama di kedua rank), window akumulasi dihitung identik, evaluasi MLM dan
+penyimpanan encoder hanya di rank 0 dengan barrier. Battery tetap sequential
+(±20 menit). Estimasi DAPT turun dari ±4 jam menjadi ±2 jam.
