@@ -742,3 +742,8 @@ blok data disimpan ke disk, tiap rank membaca file yang sama lalu mengambil shar
 backward sama di kedua rank), window akumulasi dihitung identik, evaluasi MLM dan
 penyimpanan encoder hanya di rank 0 dengan barrier. Battery tetap sequential
 (±20 menit). Estimasi DAPT turun dari ±4 jam menjadi ±2 jam.
+
+**Perbaikan nb11 DDP (2026-12-17):** run DDP gagal di evaluasi MLM pertama dengan
+`KeyError: 'attention_mask'` -- `DataCollatorForLanguageModeling` di transformers 5
+tidak mengembalikan mask. Sekarang mask dibangun eksplisit dari token bukan-padding
+(`ids != pad_token_id`) di jalur eval maupun training.
