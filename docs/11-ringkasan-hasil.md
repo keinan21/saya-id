@@ -747,3 +747,21 @@ penyimpanan encoder hanya di rank 0 dengan barrier. Battery tetap sequential
 `KeyError: 'attention_mask'` -- `DataCollatorForLanguageModeling` di transformers 5
 tidak mengembalikan mask. Sekarang mask dibangun eksplisit dari token bukan-padding
 (`ids != pad_token_id`) di jalur eval maupun training.
+
+## 23. Hasil nb11: DAPT large berhasil, baterai belum sah (tanpa warmup)
+
+Artefak: `results/saya-large-hasil.zip` (out/dapt.json, korpus.json, dapt.log,
+large-dapt-baterai.csv).
+
+- DAPT (DDP 2 GPU, 57 menit, 30 juta token dari 1,3 juta teks Wikipedia+Cendol):
+  MLM loss 11,17 -> 7,80 (delta -3,36) pada 200 blok uji. Kepala MLM baru dibuat
+  (repo IndoBERT hanya encoder), jadi sebagian penurunan adalah fitting kepala --
+  MLM loss turun bukan bukti pemahaman (lihat docs/13).
+- Baterai: scenario akurasi 0,080 (p_gold 0,0557 = 1/18), eco 0,3333
+  (p_gold 0,3334 = 1/3). Tepat di angka acak.
+- SEBAB: baterai dijalankan tanpa warmup. Jembatan proyeksi 1024->768 dan kepala
+  belum dilatih sama sekali; kepala membaca proyeksi acak. Jadi angka ini BUKAN
+  vonis tentang indobert-large maupun DAPT.
+- Perbaikan terpasang di nb11: sel data aux3 + warmup kepala & proyeksi
+  (encoder dibekukan, 2 epoch, AdamW proj 1e-3 / kepala 1e-4) sebelum baterai.
+  Rerun akan memberi angka yang bisa dibandingkan dengan Saya v2 (0,028/0,410).
