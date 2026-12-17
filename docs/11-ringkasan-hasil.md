@@ -782,3 +782,11 @@ memori PyTorch tidak bebas. Bobot transplant sempat benar (350,9M, strict=True);
 yang gagal hanya `.to(cuda)`. Perbaikan: restart kernel (file `dapt/` dan cache
 `raw/` di /kaggle/working tetap ada, DAPT tidak diulang) + penjaga pembersih
 referensi lama di awal sel transplant.
+
+**nb11 OOM masih sesudah penjaga v1 (2026-12-17):** rerun sel transplant tetap
+OOM di `.to(DEVICE)` (14,29 GiB allocated). Penjaga v1 hanya pop nama variabel;
+model lama ternyata dirujuk dict `Out` IPython, frame traceback sesi, dan graf
+autograd `_loss` yang menahan aktivasi. Penjaga v2 membuang semua
+Module/Optimizer/tensor-CUDA dari globals, mengosongkan `Out`, dan mencetak
+`GPU allocated` sesudah bersih sebagai bukti. Tetap dianjurkan restart kernel
+Kaggle yang sesungguhnya dan verifikasi `memory_allocated` ~0 sebelum sel 10.
