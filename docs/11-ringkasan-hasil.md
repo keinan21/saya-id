@@ -675,3 +675,13 @@ Eco-discourse X (sentimen 3 kelas berimbang) -- keduanya tidak ada di mixture la
 lalu di-fine-tune pada mixture 15 task yang sama (sequential, 512, 2 epoch, satu GPU),
 lalu diukur ulang dengan baterai identik. Tabel akhir = akurasi/ECE per arena
 sebelum vs sesudah. Semua angka dilaporkan. Belum dijalankan di Kaggle.
+
+**nb10 + arm v3-beta (2026-12-17):** notebook 10 diperluas agar tidak hanya
+membandingkan Saya v2 sebelum/sesudah FT, tetapi juga memuat
+`keinan21/saya-v3-beta` (Sailor2-1B-Pre + adapter LoRA, diunggah 2026-12-15)
+dan mengevaluasinya di baterai arena yang sama (MASSIVE scenario 18 opsi,
+Eco-discourse 3 kelas). Pembungkus `SailorReadout` meniru antarmuka
+`predict_batch` Laya sehingga fungsi `baterai()` yang sama dipakai untuk ketiga
+arm. Statis adapter sudah diverifikasi (config r16/alpha32/base Sailor, 672
+tensor, 70,4MB, tokenizer fungsional identik); uji runtime tetap butuh GPU.
+Eksekusi notebook belum dijalankan.
