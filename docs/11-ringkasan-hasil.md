@@ -715,3 +715,22 @@ dipastikan apakah modelnya lemah atau arena/prompt-nya yang terlalu sulit.
 Langkah diagnostik berikutnya: evaluasi baterai yang sama pada MASSIVE intent
 (label yang pernah dilatih) -- kalau di sana tinggi sedangkan scenario acak,
 masalahnya generalisasi; kalau dua-duanya acak, ada bug di prompt/encoding.
+
+## 22. Notebook 11: IndoBERT-large + DAPT + transplant berproyeksi
+
+`notebooks/11-large-dapt-transplant.ipynb` (16 sel), keputusan 2026-12-17
+("DAPT + pindah ke indobert-large"):
+- DAPT di `indobert-large-p1` (24 layer, hidden 1024, 335M, vocab 30.522) pada
+  Wikipedia-id + Cendol v2, sasaran 30 juta token, 1 epoch, masking 15%,
+  LR 5e-5 OneCycle warmup 5%, gradient checkpointing; MLM loss 200 blok uji
+  diukur sebelum vs sesudah. Korpus: Cendol v2 ternyata pasangan
+  instruksi-respons (`input`/`output`), digabung sebelum di-MLM.
+- Transplant: `ProyeksiEncoder` (Linear 1024->768, config dilaporkan 768)
+  membungkus large, kepala Laya disalin `strict=True` dari donor, lalu tiga teks
+  kendali dengan pertanyaan Indonesia dijalankan.
+- Baterai klaim yang sama (scenario 18 opsi 300 baris, eco 3 kelas 300 baris)
+  dibandingkan dengan angka yang sudah ada: Saya v2 0,028/0,410; v3-beta
+  0,076/0,381; sesudah FT 0,076/0,398.
+Estimasi: DAPT ±4 jam di T4 + battery ±20 menit. Belum dijalankan.
+Catatan metodologis: proyeksi adalah variabel tambahan di atas large (harus
+ditulis di laporan), dan battery memakai jawab() satu baris per forward.
