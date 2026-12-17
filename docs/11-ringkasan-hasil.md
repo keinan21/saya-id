@@ -765,3 +765,11 @@ large-dapt-baterai.csv).
 - Perbaikan terpasang di nb11: sel data aux3 + warmup kepala & proyeksi
   (encoder dibekukan, 2 epoch, AdamW proj 1e-3 / kepala 1e-4) sebelum baterai.
   Rerun akan memberi angka yang bisa dibandingkan dengan Saya v2 (0,028/0,410).
+
+**nb11 transplant lolos (2026-12-17):** `disalin strict=True: [type_emb, head,
+scorer, act_head]`, 350,9M param. `pooler.* MISSING` = peringatan biasa (pooler
+tidak dipakai DecisionModel). Warmup diperkeras sebelum jalan: gradient
+checkpointing + `enable_input_require_grads` pada encoder beku (cegah OOM
+aktivasi batch panjang), micro-batch 16->8, print shape step pertama. Format
+target diverifikasi dari source laya 0.6.0: `collate_items` -> target one-hot
+(N,K) float, jadi CE argmax sah untuk score/noul remedies aux3.
