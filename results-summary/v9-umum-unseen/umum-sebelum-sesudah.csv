@@ -1,0 +1,10 @@
+arm,arena,n,akurasi,brier,ece,p_gold_mean
+sebelum-FT,scenario,500,0.028,0.0279,0.0276,0.0556
+sebelum-FT,eco,887,0.4104,0.1493,0.2803,0.3733
+sebelum-FT,makro,1387,0.2192,,,
+v3-beta,scenario,500,0.076,0.0516,0.0758,0.0689
+v3-beta,eco,887,0.3811,0.0491,0.1634,0.3769
+v3-beta,makro,1387,0.2286,,,
+sesudah-FT,scenario,500,0.076,0.0705,0.0204,0.0556
+sesudah-FT,eco,887,0.398,0.1008,0.2435,0.3843
+sesudah-FT,makro,1387,0.237,,,

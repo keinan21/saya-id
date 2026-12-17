@@ -690,3 +690,28 @@ Eksekusi notebook belum dijalankan.
 dibungkus try/except yang **melempar ulang** `RuntimeError("ARM v3-beta GAGAL: ...")`
 (beserta traceback asal lewat `from e`) bila model tidak jalan. Kegagalan model
 tidak boleh tercatat "dilewati" lalu tabel tetap dibaca seolah arm itu ada.
+
+## 21. Uji umum dataset tak terlihat (nb10, 2026-12-17) — semuanya lemah
+
+Artefak: `results-summary/v9-umum-unseen/umum-sebelum-sesudah.csv`.
+Arena: MASSIVE scenario 18 kelas (chance 0,056) dan Eco-discourse 3 kelas
+(chance 0,333). Semua model dibekukan kecuali "sesudah-FT" (fine-tune mixture 2 epoch).
+
+| arm | scenario | eco | makro |
+|---|---:|---:|---:|
+| sebelum-FT (Saya v2) | 0,028 | 0,410 | 0,219 |
+| v3-beta (Sailor+adapter) | 0,076 | 0,381 | 0,229 |
+| sesudah-FT (mixture) | 0,076 | 0,398 | 0,237 |
+
+Bacaan apa adanya: pada scenario 18 opsi, ketiga model praktis di level acak
+(P(gold) rata 0,0556 = 1/18 untuk sebelum-FT; v3-beta 0,0689; sesudah 0,0556).
+Eco hanya sedikit di atas acak (0,38-0,41). Fine-tune mixture menaikkan makro
+hanya 0,018 dan tidak mengubah gambaran: klaim "menerima pertanyaan dan opsi baru"
+belum terbukti pada skala ini. v3-beta (1B) tidak lebih baik dari Saya di arena ini.
+
+Keterbatasan yang harus diakui: arena scenario memberi label tanpa deskripsi dan
+belum ada kontrol pada label yang PERNAH dilihat. Tanpa kontrol itu, tidak bisa
+dipastikan apakah modelnya lemah atau arena/prompt-nya yang terlalu sulit.
+Langkah diagnostik berikutnya: evaluasi baterai yang sama pada MASSIVE intent
+(label yang pernah dilatih) -- kalau di sana tinggi sedangkan scenario acak,
+masalahnya generalisasi; kalau dua-duanya acak, ada bug di prompt/encoding.
