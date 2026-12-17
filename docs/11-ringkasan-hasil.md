@@ -685,3 +685,8 @@ Eco-discourse 3 kelas). Pembungkus `SailorReadout` meniru antarmuka
 arm. Statis adapter sudah diverifikasi (config r16/alpha32/base Sailor, 672
 tensor, 70,4MB, tokenizer fungsional identik); uji runtime tetap butuh GPU.
 Eksekusi notebook belum dijalankan.
+
+**Kebijakan fail-loud untuk arm model (2026-12-17):** arm v3-beta di nb10 kini
+dibungkus try/except yang **melempar ulang** `RuntimeError("ARM v3-beta GAGAL: ...")`
+(beserta traceback asal lewat `from e`) bila model tidak jalan. Kegagalan model
+tidak boleh tercatat "dilewati" lalu tabel tetap dibaca seolah arm itu ada.
