@@ -773,3 +773,12 @@ checkpointing + `enable_input_require_grads` pada encoder beku (cegah OOM
 aktivasi batch panjang), micro-batch 16->8, print shape step pertama. Format
 target diverifikasi dari source laya 0.6.0: `collate_items` -> target one-hot
 (N,K) float, jadi CE argmax sah untuk score/noul remedies aux3.
+
+**nb11 OOM sesi kernel (2026-12-17):** rerun sel transplant tanpa restart kernel
+gagal di `model_large.to(DEVICE)` — GPU 14,56 GiB penuh (14,34 GiB allocated),
+donor Laya sendiri sudah gagal pindah ke CUDA. Penyebab: variabel kernel sesi
+sebelumnya (model_large lama, optimizer warmup, graf `_loss`) masih dirujuk,
+memori PyTorch tidak bebas. Bobot transplant sempat benar (350,9M, strict=True);
+yang gagal hanya `.to(cuda)`. Perbaikan: restart kernel (file `dapt/` dan cache
+`raw/` di /kaggle/working tetap ada, DAPT tidak diulang) + penjaga pembersih
+referensi lama di awal sel transplant.
