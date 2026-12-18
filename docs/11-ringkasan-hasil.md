@@ -812,3 +812,8 @@ logits (8,5) | target (8,5) | gold [1,0,1,2,0,4,0,1]` -- bentuk benar
 P~0,498-0,499 acak wajar. Total warmup 2 epoch x 19.741 aux / 8 = ~4.900 step
 ~= 8 jam -- terlalu lama untuk Kaggle free; opsi: potong ke ~1.500 step
 (1/3 epoch acak) sudah cukup untuk menyelaraskan proyeksi+kepala.
+
+**nb11 warmup dibatasi 600 step (2026-12-17):** step 200 loss 1,1477 (dari
+1,5145 step 100) -- proyeksi+kepala sudah menyelaraskan. 2 epoch penuh
+(~4.936 step, ~8 jam) dipotong menjadi maks 600 step (~12.000 item acak,
+~61 menit); cap dipasang di kode sebagai `WARMUP_MAKS_STEP`.
