@@ -790,3 +790,10 @@ autograd `_loss` yang menahan aktivasi. Penjaga v2 membuang semua
 Module/Optimizer/tensor-CUDA dari globals, mengosongkan `Out`, dan mencetak
 `GPU allocated` sesudah bersih sebagai bukti. Tetap dianjurkan restart kernel
 Kaggle yang sesungguhnya dan verifikasi `memory_allocated` ~0 sebelum sel 10.
+
+**nb11 warmup crash posisi (2026-12-17):** kontrol JUDOL sebelum warmup tampil
+acau (P~0,504 semua) karena proyeksi belum dilatih -- wajar. Crash asli di forward
+warmup pertama: sekuens 1024 token vs buffer posisi BERT-large 512,
+`expanded size (1024) must match existing (512)` di `token_type_ids`. Fungsi
+`perpanjang_posisi_bert` dari nb02 sudah ada di sel 11 tapi tidak pernah
+dipanggil untuk enc_large. Dipasang tepat sebelum blok warmup.
