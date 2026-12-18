@@ -804,3 +804,11 @@ dipanggil untuk enc_large. Dipasang tepat sebelum blok warmup.
 `expanded (1024) vs (512)` = fungsi belum dipanggil di kernel Kaggle (error
 identik, hash sel sama) -- bukan bug fungsi. Urutan wajib: sel 11 atas
 (definisi+rakit) jalan dulu, baru snippet perpanjang, baru rerun sel 11 penuh.
+
+**nb11 warmup jalan (2026-12-17):** `step pertama: input_ids (8,1024) |
+logits (8,5) | target (8,5) | gold [1,0,1,2,0,4,0,1]` -- bentuk benar
+(score 5 level indolaw). `warmup step 100 | loss 1.5145 | 609s` = 6,1 dtk/step
+(batch 8 x 1024, encoder beku + checkpointing, 1 GPU). Kontrol JUDOL pra-warmup
+P~0,498-0,499 acak wajar. Total warmup 2 epoch x 19.741 aux / 8 = ~4.900 step
+~= 8 jam -- terlalu lama untuk Kaggle free; opsi: potong ke ~1.500 step
+(1/3 epoch acak) sudah cukup untuk menyelaraskan proyeksi+kepala.
