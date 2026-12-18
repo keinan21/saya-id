@@ -797,3 +797,10 @@ warmup pertama: sekuens 1024 token vs buffer posisi BERT-large 512,
 `expanded size (1024) must match existing (512)` di `token_type_ids`. Fungsi
 `perpanjang_posisi_bert` dari nb02 sudah ada di sel 11 tapi tidak pernah
 dipanggil untuk enc_large. Dipasang tepat sebelum blok warmup.
+
+**nb11 posisi: bukti lokal (2026-12-17):** fungsi `perpanjang_posisi_bert`
+(device-aware) diuji dengan BertModel kecil transformers 5.27 + torch CPU:
+512->1024, forward+backward seq 1024 finite, gradien mengalir. Jadi crash
+`expanded (1024) vs (512)` = fungsi belum dipanggil di kernel Kaggle (error
+identik, hash sel sama) -- bukan bug fungsi. Urutan wajib: sel 11 atas
+(definisi+rakit) jalan dulu, baru snippet perpanjang, baru rerun sel 11 penuh.
