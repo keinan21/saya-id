@@ -817,3 +817,12 @@ P~0,498-0,499 acak wajar. Total warmup 2 epoch x 19.741 aux / 8 = ~4.900 step
 1,5145 step 100) -- proyeksi+kepala sudah menyelaraskan. 2 epoch penuh
 (~4.936 step, ~8 jam) dipotong menjadi maks 600 step (~12.000 item acak,
 ~61 menit); cap dipasang di kode sebagai `WARMUP_MAKS_STEP`.
+
+**nb11 device-mismatch posisi (2026-12-22):** kontrol JUDOL pra-warmup crash
+`index is on cpu, other on cuda` di gather `token_type_ids`. Penyebab: snippet
+perpanjang versi lama (arange tanpa device) meninggalkan `position_ids` CPU vs
+`token_type_ids` CUDA di encoder yang sudah pernah diperpanjang sebagian.
+`perpanjang_posisi_bert` diperbaiki: buffer selalu direbuild device-aware
+(bukan early-return saat embedding sudah 1024), penjaga dipindah SEBELUM
+kontrol JUDOL. Diuji lokal: forward+backward 1024 finite, panggilan ke-2
+idempoten (False, tidak crash).
