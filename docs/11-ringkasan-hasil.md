@@ -836,3 +836,9 @@ strict), encoder BUKU di kedua rank, hanya proj+kepala dilatih dan
 disimpan rank 0 ke `warmup.pt` (+ `out/warmup.json`); launcher kernel memuatnya
 ke `model_large` sebelum baterai. Estimasi ~30 mnt. Loop inline lama
 diarsipkan di git history; sel 11 sekarang berakhir di kontrol JUDOL.
+
+**Aturan keputusan nb11 (2026-12-22):** kalau baterai sesudah warmup DDP jelek
+(di bawah Saya v2 scenario 0,028 / eco 0,410), warmup dikembalikan ke cara lama
+(loop inline single-GPU, sebelum commit 2074106) sebagai kontrol: inline bagus
+= vonis DDP warmup; inline ikut jelek = vonis encoder large+DAPT, balik ke
+champion v2. DAPT DDP sel 7 tidak disentuh (sudah terbukti).
