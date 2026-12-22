@@ -842,3 +842,24 @@ diarsipkan di git history; sel 11 sekarang berakhir di kontrol JUDOL.
 (loop inline single-GPU, sebelum commit 2074106) sebagai kontrol: inline bagus
 = vonis DDP warmup; inline ikut jelek = vonis encoder large+DAPT, balik ke
 champion v2. DAPT DDP sel 7 tidak disentuh (sudah terbukti).
+
+## 24. Hasil final nb11: large+DAPT sesudah warmup DDP = sampah acak
+
+Artefak: `results/saya-large-hasil.zip` (out/dapt.json, warmup.json,
+large-dapt-baterai.csv, dapt.log, warmup.log; korpus sama seperti run pertama:
+1,30 juta teks, 30 juta token).
+
+- DAPT (56,8 mnt DDP 2 GPU): MLM loss 11,17 -> 7,80 (delta -3,36).
+- Warmup DDP (31,6 mnt, 300 step/rank, batch efektif 16 = 4.800 item, encoder
+  beku): loss 1,2760 (step 50) -> 1,0511 (100) -> 1,2951 (150) -> 1,2381 (200)
+  -> 1,1639 (250) -> 1,3784 (300, micro-batch terakhir). Loss berisik antar
+  micro-batch tapi jelas di bawah acak -- proyeksi+kepala menyelaraskan.
+- Baterai: scenario akurasi 0,0333, p_gold 0,0555 (=1/18); eco 0,3533,
+  p_gold 0,3334 (=1/3). Tepat acak di kedua arena.
+- Pembanding: Saya v2 scenario 0,028 / eco 0,410; v3-beta 0,076 / 0,381.
+  Large+DAPT tidak lebih baik di arena mana pun; eco lebih rendah dari v2.
+
+**Vonis:** jalur large+DAPT gagal di arena ini (setelah kontrol warmup
+inline lama bila dijalankan). Jangan ulangi DAPT large. Champion tetap
+`keinan21/saya-base-v2`. Pilihan sesudahnya per docs/13: mmBERT-base +
+DAPT kecil, atau fine-tune mixture joint (bukan transplant).
