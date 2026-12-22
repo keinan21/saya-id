@@ -863,3 +863,11 @@ large-dapt-baterai.csv, dapt.log, warmup.log; korpus sama seperti run pertama:
 inline lama bila dijalankan). Jangan ulangi DAPT large. Champion tetap
 `keinan21/saya-base-v2`. Pilihan sesudahnya per docs/13: mmBERT-base +
 DAPT kecil, atau fine-tune mixture joint (bukan transplant).
+
+**nb12 v2+augmentasi urutan dibangun (2026-12-22):** lanjut dari
+`keinan21/saya-base-v2`, satu variabel = `draw_option_order` semua tipe
+(choice/score/noul) di jalur DDP nb02 + `TrainConfig.shuffle_options`
+fallback. Catatan jujur di notebook: jalur DDP meng-encode sekali per rank
+sehingga urutan acak sama dipakai ulang antar epoch (upstream single-GPU
+re-draw tiap epoch). Ukuran sukses: flip swap turun dari 46,6% v2, scenario/
+eco tidak memburuk, judol AUC holdout tidak runtuh. Belum dijalankan.
