@@ -826,3 +826,13 @@ perpanjang versi lama (arange tanpa device) meninggalkan `position_ids` CPU vs
 (bukan early-return saat embedding sudah 1024), penjaga dipindah SEBELUM
 kontrol JUDOL. Diuji lokal: forward+backward 1024 finite, panggilan ke-2
 idempoten (False, tidak crash).
+
+**nb11 warmup diparalelkan DDP 2 GPU (2026-12-22):** loop inline single-GPU
+(batch 8, ~6 dtk/step, 600 step ~= 61 mnt) diganti script `warmup_ddp.py`
+(pola sama DAPT sel 7): item warmup (4.800 baris aux acak) disimpan ke
+`item_warmup.pt` di kernel, di-shard per rank, `torchrun --nproc_per_node=2`.
+Tiap rank me-rebuild transplant (encoder dapt + proyeksi + kepala donor
+strict), encoder BUKU di kedua rank, hanya proj+kepala dilatih dan
+disimpan rank 0 ke `warmup.pt` (+ `out/warmup.json`); launcher kernel memuatnya
+ke `model_large` sebelum baterai. Estimasi ~30 mnt. Loop inline lama
+diarsipkan di git history; sel 11 sekarang berakhir di kontrol JUDOL.
