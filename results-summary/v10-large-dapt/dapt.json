@@ -1,0 +1,9 @@
+{
+  "blok_per_rank": 29196,
+  "blok_uji": 200,
+  "loss_awal": 11.166918716430665,
+  "loss_akhir": 7.8036019897460935,
+  "delta": -3.3633167266845714,
+  "menit": 56.8,
+  "world_size": 2
+}
