@@ -864,10 +864,18 @@ inline lama bila dijalankan). Jangan ulangi DAPT large. Champion tetap
 `keinan21/saya-base-v2`. Pilihan sesudahnya per docs/13: mmBERT-base +
 DAPT kecil, atau fine-tune mixture joint (bukan transplant).
 
-**nb12 v2+augmentasi urutan dibangun (2026-12-22):** lanjut dari
+**nb12 v2+augmentasi urutan dibangun ulang (2026-12-24):** lanjut dari
 `keinan21/saya-base-v2`, satu variabel = `draw_option_order` semua tipe
-(choice/score/noul) di jalur DDP nb02 + `TrainConfig.shuffle_options`
-fallback. Catatan jujur di notebook: jalur DDP meng-encode sekali per rank
-sehingga urutan acak sama dipakai ulang antar epoch (upstream single-GPU
-re-draw tiap epoch). Ukuran sukses: flip swap turun dari 46,6% v2, scenario/
-eco tidak memburuk, judol AUC holdout tidak runtuh. Belum dijalankan.
+(choice/score/noul) di jalur DDP nb02@a234d0c + `TrainConfig.shuffle_options`
+fallback. Script DDP persis resep v2 (micro-batch 8, grad_accum 4, 3 epoch,
+LR 2.5e-5/1e-4, sequential, kalibrasi 8%/400/20260922, gradient checkpointing
+penuh; tanpa token-budget batching / checkpoint parsial `every_n_layers=2`).
+DDP membangun `train_items.pt` sekali di kernel, tetapi meng-encode ulang tiap
+batch tiap epoch sehingga `draw_option_order` mengundi ulang urutan tiap item
+tiap epoch secara deterministik dari rank+epoch; fallback single-GPU juga
+mengundi ulang tiap epoch. Protokol evaluasi: judol utama pertanyaan Indonesia
+`JUDOL_Q_ID` penuh 34.916 baris, diagnostik Inggris `JUDOL_Q` subset berimbang
+6.000 terkunci (seed=13), holdout `nli_wrete`+`bahasa_id`, audit E0 choice-based
+`id`/`id_swap` (utama) dan `en`/`en_swap` (diagnostik) sebelum/sesudah, plus
+baterai tak terlihat scenario/eco. Ukuran sukses: flip swap turun dari 46,6% v2,
+scenario/eco tidak memburuk, judol AUC holdout tidak runtuh. Belum dijalankan.
