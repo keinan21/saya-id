@@ -1,0 +1,254 @@
+{
+  "dibuat": "2026-12-24 08:43:04",
+  "arm": "v2aug",
+  "checkpoint_awal": "keinan21/saya-base-v2",
+  "variabel": "augmentasi urutan opsi saat training untuk choice/score/noul",
+  "resep": {
+    "epochs": 3,
+    "micro_batch": 8,
+    "grad_accum_ddp": 4,
+    "effective_batch_ddp": 64,
+    "grad_accum_single_gpu": 8,
+    "effective_batch_single_gpu": 64,
+    "encoder_lr": 2.5e-05,
+    "head_lr": 0.0001,
+    "option_layout": "sequential",
+    "shuffle_options": [
+      "choice",
+      "score",
+      "noul"
+    ],
+    "loss": "rlcd",
+    "rl_samples": 4,
+    "sigma_start": 0.4,
+    "sigma_end": 0.1,
+    "w_sph": 0.75,
+    "w_rps": 1.0,
+    "calib_frac": 0.08,
+    "calib_max": 400,
+    "calib_seed": 20260922,
+    "seed": 0,
+    "gradient_checkpointing_ddp": "penuh seperti v2",
+    "gradient_checkpointing_fallback": false,
+    "token_budget_batching": false,
+    "partial_checkpointing": false
+  },
+  "encoder": "indobenchmark/indobert-base-p1",
+  "max_len": 512,
+  "head_max_len": 256,
+  "torch": "2.11.0+cu130",
+  "gpu": 2,
+  "device": "cuda",
+  "tokenizer": {
+    "kelas": "BertTokenizer",
+    "vocab": 30521
+  },
+  "protokol_eval": {
+    "utama": "JUDOL_Q_ID (Bahasa Indonesia), judol penuh 34916 baris",
+    "diagnostik": "JUDOL_Q (Inggris), subset berimbang 6000 baris (seed=13)",
+    "holdout_non_judol": [
+      "bahasa_id",
+      "nli_wrete"
+    ],
+    "e0": "choice-based swap urutan opsi; ID utama, EN diagnostik; sebelum dan sesudah",
+    "baterai_tak_terlihat": {
+      "scenario": 500,
+      "eco": 887
+    }
+  },
+  "e0_audit": {
+    "v2-before": {
+      "conditions": {
+        "id": [
+          {
+            "arm": "e0-v2-before",
+            "tag": "judol_zero",
+            "tipe": "choice",
+            "n": 6000,
+            "akurasi": 0.4092,
+            "ece": 0.2459,
+            "p_gold": 0.475,
+            "top3": 1.0,
+            "f1_macro": 0.4019,
+            "mcc": 0.2082,
+            "auc": 0.8098,
+            "brier": 0.3088
+          }
+        ],
+        "id_swap": [
+          {
+            "arm": "e0-v2-before",
+            "tag": "judol_zero",
+            "tipe": "choice",
+            "n": 6000,
+            "akurasi": 0.1583,
+            "ece": 0.6506,
+            "p_gold": 0.291,
+            "top3": 1.0,
+            "f1_macro": 0.1367,
+            "mcc": 0.0,
+            "auc": 0.5726,
+            "brier": 0.5556
+          }
+        ],
+        "en": [
+          {
+            "arm": "e0-v2-before",
+            "tag": "judol_zero",
+            "tipe": "choice",
+            "n": 6000,
+            "akurasi": 0.5753,
+            "ece": 0.0577,
+            "p_gold": 0.5322,
+            "top3": 1.0,
+            "f1_macro": 0.531,
+            "mcc": 0.2713,
+            "auc": 0.784,
+            "brier": 0.2297
+          }
+        ],
+        "en_swap": [
+          {
+            "arm": "e0-v2-before",
+            "tag": "judol_zero",
+            "tipe": "choice",
+            "n": 6000,
+            "akurasi": 0.1577,
+            "ece": 0.6304,
+            "p_gold": 0.2961,
+            "top3": 1.0,
+            "f1_macro": 0.1363,
+            "mcc": -0.0585,
+            "auc": 0.3935,
+            "brier": 0.5405
+          }
+        ]
+      },
+      "flip": {
+        "id": {
+          "n": 6000,
+          "flip_rate": 0.268,
+          "mean_abs_delta": 0.21538338333333332
+        },
+        "en": {
+          "n": 6000,
+          "flip_rate": 0.4661666666666667,
+          "mean_abs_delta": 0.2986013666666667
+        }
+      }
+    },
+    "v2aug": {
+      "conditions": {
+        "id": [
+          {
+            "arm": "e0-v2aug",
+            "tag": "judol_zero",
+            "tipe": "choice",
+            "n": 6000,
+            "akurasi": 0.282,
+            "ece": 0.4288,
+            "p_gold": 0.4065,
+            "top3": 1.0,
+            "f1_macro": 0.2815,
+            "mcc": 0.1333,
+            "auc": 0.7237,
+            "brier": 0.4016
+          }
+        ],
+        "id_swap": [
+          {
+            "arm": "e0-v2aug",
+            "tag": "judol_zero",
+            "tipe": "choice",
+            "n": 6000,
+            "akurasi": 0.3795,
+            "ece": 0.2138,
+            "p_gold": 0.4773,
+            "top3": 1.0,
+            "f1_macro": 0.371,
+            "mcc": 0.1024,
+            "auc": 0.6528,
+            "brier": 0.2869
+          }
+        ],
+        "en": [
+          {
+            "arm": "e0-v2aug",
+            "tag": "judol_zero",
+            "tipe": "choice",
+            "n": 6000,
+            "akurasi": 0.1847,
+            "ece": 0.6705,
+            "p_gold": 0.2759,
+            "top3": 1.0,
+            "f1_macro": 0.1705,
+            "mcc": 0.062,
+            "auc": 0.6521,
+            "brier": 0.6117
+          }
+        ],
+        "en_swap": [
+          {
+            "arm": "e0-v2aug",
+            "tag": "judol_zero",
+            "tipe": "choice",
+            "n": 6000,
+            "akurasi": 0.246,
+            "ece": 0.4928,
+            "p_gold": 0.3652,
+            "top3": 1.0,
+            "f1_macro": 0.2428,
+            "mcc": 0.1112,
+            "auc": 0.5537,
+            "brier": 0.4521
+          }
+        ]
+      },
+      "flip": {
+        "id": {
+          "n": 6000,
+          "flip_rate": 0.21216666666666667,
+          "mean_abs_delta": 0.14612208333333332
+        },
+        "en": {
+          "n": 6000,
+          "flip_rate": 0.0725,
+          "mean_abs_delta": 0.13754363333333333
+        }
+      }
+    }
+  },
+  "task_latih": [
+    "mafindo_hoax",
+    "soal_sd",
+    "indonli",
+    "hate_multilabel",
+    "emosi_emot",
+    "senti_smsa",
+    "ewallet_keluhan",
+    "kebencian_twitter",
+    "bank_digital",
+    "intent_massive",
+    "absa_hoasa",
+    "klik_clickbait",
+    "sms_spam",
+    "skd_casn",
+    "senti_nusax"
+  ],
+  "task_tahan": [
+    "bahasa_id",
+    "judol_zero",
+    "nli_wrete"
+  ],
+  "baris_latih": 43265,
+  "baris_tahan": 36816,
+  "baris_judol": 34916,
+  "gagal": {},
+  "ditolak": {
+    "hoax_berita": "kornwtp/hoaxnews hanya ~250 baris (<500, melanggar aturan docs/10); pauwdanny/indonesian_hoax_news_dataset berisi terjemahan bahasa Inggris (contoh: 'Spokesperson for the Ministry of Foreign Affairs ...')",
+    "hoax_lama": "kornwtp/hoaxnews (250 baris) dan pauwdanny (terjemahan Inggris) tetap ditolak; Mafindo dipakai sebagai gantinya di v2",
+    "absa_casa": "dipakai sebagai task tahan (domain mobil vs hotel), bukan latih",
+    "judol": "sengaja jadi task tahan; dipakai di bagian 7 (evaluasi)"
+  },
+  "arm_gagal": []
+}

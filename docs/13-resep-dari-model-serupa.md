@@ -73,6 +73,11 @@ kita pasang tanpa training ulang, dan lebih masuk akal daripada mengutak-atik am
 1. **Augmentasi urutan opsi saat training (semua tipe, termasuk noul), berulang.**
    Bukti: OpenJev 18,5% → 2,3% flip rate; Karpo melakukannya eksplisit. Ini lebih
    tepat daripada TTA yang sudah kita uji dan tolak.
+   **Hasil uji kita (nb12, 2026-12-24): ditolak.** Augmentasi `draw_option_order`
+   semua tipe di resep v2 menurunkan flip EN 46,6% → 7,3% dan ID 26,8% → 21,2%,
+   tetapi merusak judol ID AUC 0,8014 → 0,7176, akurasi 0,4090 → 0,2861, ECE
+   0,2473 → 0,4261, serta holdout bahasa_id akurasi 0,3256 → 0,2400. Flip rendah
+   tanpa akurasi/kalibrasi bukan perbaikan; resep ini tidak dipakai lagi.
 2. **Koreksi prior EM tanpa label pada dev untuk task dengan prior jauh berbeda**
    (judol 84/16). Bukti: arXiv:2610.26325. Murah, tanpa training, dan tidak menyentuh
    test set.

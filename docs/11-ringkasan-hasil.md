@@ -878,4 +878,109 @@ mengundi ulang tiap epoch. Protokol evaluasi: judol utama pertanyaan Indonesia
 6.000 terkunci (seed=13), holdout `nli_wrete`+`bahasa_id`, audit E0 choice-based
 `id`/`id_swap` (utama) dan `en`/`en_swap` (diagnostik) sebelum/sesudah, plus
 baterai tak terlihat scenario/eco. Ukuran sukses: flip swap turun dari 46,6% v2,
-scenario/eco tidak memburuk, judol AUC holdout tidak runtuh. Belum dijalankan.
+scenario/eco tidak memburuk, judol AUC holdout tidak runtuh. Sudah dijalankan; hasil dan vonis di §25.
+
+## 25. Hasil nb12: v2 + augmentasi urutan opsi (satu variabel) — ditolak
+
+Artefak: `results-summary/v11-v2-augmentasi-urutan/` (metrik before/finetune/
+gabungan, ID/EN, E0 audit, baterai, manifest, status, log latih, script DDP);
+zip lengkap `results/saya-v2aug-hasil.zip` (253 MB; berisi bobot
+`model/model.safetensors` + encoder/tokenizer + mixture + per-baris; tidak
+di-commit ke git). Kernel: `muhammadyusufsintara/saya-v2-augmentasi-urutan-opsi`
+(fresh run T4×2, internet ON), status COMPLETE ±67 menit total. Latih DDP
+2 GPU 3 epoch = 3.735,5 dtk (±62 menit), 79.326 item latih, 400 kalibrasi,
+39.663/rank; 15 task latih + 2 task tahan + judol termuat, tidak ada item gugur,
+tidak ada arm gagal, tidak ada dataset gagal. Suhu terkalibrasi
+`[4,995, 4,752, 4,127]`. Satu-satunya perubahan dari resep v2:
+`draw_option_order` semua tipe (`choice`/`score`/`noul`) tiap item tiap epoch,
+deterministik per rank+epoch.
+
+### Arena utama: judol pertanyaan Bahasa Indonesia (protokol konsisten)
+
+`JUDOL_Q_ID` penuh 34.916 baris (bukan dibandingkan dengan angka EN historis
+0,7713 — berbeda bahasa pertanyaan; pembanding sah adalah v2-before di run ini):
+
+| metrik (n=34.916) | v2-before | **v2aug** | delta |
+|---|---:|---:|---:|
+| AUC | **0,8014** | 0,7176 | −0,0838 |
+| akurasi | **0,4090** | 0,2861 | −0,1229 |
+| ECE | **0,2473** | 0,4261 | +0,1788 |
+| Brier | **0,3099** | 0,4026 | +0,0927 |
+| MCC | **0,2117** | 0,1397 | −0,0720 |
+| F1 makro | **0,4020** | 0,2857 | −0,1163 |
+| p_gold | 0,4743 | 0,4061 | −0,0682 |
+
+Diagnostik Inggris `JUDOL_Q`, subset berimbang terkunci 6.000 baris (seed=13):
+
+| metrik (n=6.000) | v2-before | **v2aug** | delta |
+|---|---:|---:|---:|
+| AUC | **0,7840** | 0,6521 | −0,1319 |
+| akurasi | **0,5753** | 0,1847 | −0,3906 |
+| ECE | **0,0577** | 0,6705 | +0,6128 |
+| Brier | **0,2297** | 0,6117 | +0,3820 |
+| MCC | **0,2713** | 0,0620 | −0,2093 |
+| p_gold | 0,5322 | 0,2759 | −0,2563 |
+
+Sanity check protokol: v2-before E0 kondisi `id` pada subset 6.000 menghasilkan
+AUC 0,8098, sama persis dengan `results-summary/v2/metrik-judol-pertanyaan-id.csv`
+(0,8098); v2-before E0 `en` = 0,7840 dan flip EN 0,4662 sama dengan audit v7
+(`0,784`, flip `0,4662`).
+
+### Holdout non-judol dan baterai tak terlihat
+
+| task | metrik | v2-before | **v2aug** |
+|---|---|---:|---:|
+| bahasa_id (n=1.600) | akurasi | **0,3256** | 0,2400 |
+| | ECE / MCC | **0,1379** / **0,1091** | 0,2126 / −0,0175 |
+| | top3 | 0,7406 | **0,7525** |
+| nli_wrete (n=300) | akurasi | **0,4200** | 0,3900 |
+| | AUC | 0,5403 | **0,5591** |
+| | ECE / Brier | **0,3774** / **0,4086** | 0,4663 / 0,4631 |
+| | MCC | **0,0433** | −0,0373 |
+| unseen_scenario (n=500, acak 1/18) | akurasi | **0,0280** | 0,0240 |
+| | ECE / p_gold | **0,0283** / 0,0556 | 0,0328 / 0,0557 |
+| | MCC | −0,0035 | −0,0172 |
+| unseen_eco (n=887, acak 1/3) | akurasi | **0,4104** | 0,4014 |
+| | ECE / MCC | **0,0886** / **0,1448** | 0,1268 / 0,1096 |
+| | F1 makro | 0,3592 | **0,3913** |
+
+Tidak ada arena yang membaik secara berarti; kenaikan kecil hanya bahasa_id
+top3 (+0,012), NLI AUC (+0,019, masih dekat acak), dan F1 eco (+0,032) sementara
+akurasi/ECE/MCC ketiganya turun.
+
+### Audit E0 (swap urutan opsi, subset yang sama)
+
+| kondisi | v2-before AUC / akurasi | v2aug AUC / akurasi |
+|---|---:|---:|
+| ID normal | **0,8098** / **0,4092** | 0,7237 / 0,2820 |
+| ID swap | 0,5726 / 0,1583 | **0,6528** / **0,3795** |
+| EN normal | **0,7840** / **0,5753** | 0,6521 / 0,1847 |
+| EN swap | 0,3935 / 0,1577 | **0,5537** / **0,2460** |
+
+- Flip ID vs ID_swap: 26,80% → **21,22%** (mean |ΔP| 0,2154 → 0,1461).
+- Flip EN vs EN_swap: 46,62% → **7,25%** (mean |ΔP| 0,2986 → 0,1375).
+
+### Bacaan apa adanya
+
+Flip swap memang turun, terutama EN, tetapi **bukan perbaikan keputusan**:
+- Di ID, urutan normal justru memburuk dan urutan swap menjadi lebih baik
+  (AUC swap 0,5726 → 0,6528; akurasi swap 0,1583 → 0,3795). Di EN, urutan
+  normal jatuh (AUC 0,7840 → 0,6521; akurasi 0,5753 → 0,1847) dan swap naik
+  (0,3935 → 0,5537) tetapi tetap di bawah normal. Jadi bias urutan tidak
+  hilang; preferensinya bergeser, dan kualitas normal-order malah rusak.
+- `judol-per-baris.csv` v2aug (ID penuh) menjawab "judi" untuk **30.174/34.916
+  (86,4%)** padahal gold "bukan_judi" 29.387 (84,2%); rata-rata P(judi) 0,683,
+  p_gold 0,406. Model condong ke kelas minoritas; AUC masih 0,7176 (ranking
+  tersisa) tetapi ambang/kalibrasi rusak (ECE 0,4261).
+- Flip rendah hanya mengukur perubahan kelas pada ambang 0,5; model yang
+  condong ke satu sisi ambang bisa rendah flip tanpa keputusan lebih benar.
+  Karena itu kriteria "flip turun" tidak boleh berdiri sendiri tanpa AUC,
+  akurasi, dan ECE.
+
+**Vonis:** nb12 **ditolak**. Satu variabel augmentasi urutan opsi semua tipe
+pada resep v2 tidak memperbaiki model dan merugikan hampir semua arena
+(judol ID AUC −0,084, akurasi −0,123; bahasa_id −0,086; NLI akurasi −0,030;
+scenario/eco sedikit turun). Champion tetap `keinan21/saya-base-v2`. Ini
+menolak resep konkret ini, bukan membuktikan augmentasi urutan tidak berguna
+pada kondisi lain; penyebab kegagalan belum dipisahkan dan tidak diklaim.
+Bobot v2aug tidak diunggah ke HF karena bukan champion; tersimpan di zip lokal.

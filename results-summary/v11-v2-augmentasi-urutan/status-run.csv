@@ -1,0 +1,7 @@
+arm,tahap,catatan
+v2-before,eval mulai,checkpoint champion v2; pertanyaan judol utama=ID
+v2-before,eval selesai,"judol penuh ID=34916 | diagnostik EN subset=6000 | baterai=['eco', 'scenario']"
+v2aug,latih mulai,resep v2; 3 epoch; NPROC_DDP=2; urutan opsi diacak semua tipe
+v2aug,selesai (DDP 2xGPU),63 menit
+v2aug,eval mulai,checkpoint hasil fine-tune augmentasi urutan
+v2aug,eval selesai,"judol penuh ID=34916 | diagnostik EN subset=6000 | baterai=['eco', 'scenario']"

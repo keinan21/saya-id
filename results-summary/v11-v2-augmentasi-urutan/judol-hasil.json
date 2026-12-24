@@ -1,0 +1,67 @@
+{
+  "protokol": {
+    "utama": "pertanyaan Bahasa Indonesia (JUDOL_Q_ID), judol penuh 34916 baris",
+    "diagnostik": "pertanyaan Inggris (JUDOL_Q), subset berimbang 6000 baris (seed=13)",
+    "tidak_ada_perbandingan_lintas_bahasa": true
+  },
+  "id_penuh": [
+    {
+      "arm": "v2-before",
+      "tag": "judol_zero",
+      "tipe": "choice",
+      "n": 34916,
+      "akurasi": 0.409,
+      "ece": 0.2473,
+      "p_gold": 0.4743,
+      "top3": 1.0,
+      "f1_macro": 0.402,
+      "mcc": 0.2117,
+      "auc": 0.8014,
+      "brier": 0.3099
+    },
+    {
+      "arm": "v2aug",
+      "tag": "judol_zero",
+      "tipe": "choice",
+      "n": 34916,
+      "akurasi": 0.2861,
+      "ece": 0.4261,
+      "p_gold": 0.4061,
+      "top3": 1.0,
+      "f1_macro": 0.2857,
+      "mcc": 0.1397,
+      "auc": 0.7176,
+      "brier": 0.4026
+    }
+  ],
+  "en_subset_diagnostik": [
+    {
+      "arm": "v2-before",
+      "tag": "judol_zero",
+      "tipe": "choice",
+      "n": 6000,
+      "akurasi": 0.5753,
+      "ece": 0.0577,
+      "p_gold": 0.5322,
+      "top3": 1.0,
+      "f1_macro": 0.531,
+      "mcc": 0.2713,
+      "auc": 0.784,
+      "brier": 0.2297
+    },
+    {
+      "arm": "v2aug",
+      "tag": "judol_zero",
+      "tipe": "choice",
+      "n": 6000,
+      "akurasi": 0.1847,
+      "ece": 0.6705,
+      "p_gold": 0.2759,
+      "top3": 1.0,
+      "f1_macro": 0.1705,
+      "mcc": 0.062,
+      "auc": 0.6521,
+      "brier": 0.6117
+    }
+  ]
+}

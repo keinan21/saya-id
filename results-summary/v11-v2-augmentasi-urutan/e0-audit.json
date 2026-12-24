@@ -1,0 +1,162 @@
+{
+  "v2-before": {
+    "conditions": {
+      "id": [
+        {
+          "arm": "e0-v2-before",
+          "tag": "judol_zero",
+          "tipe": "choice",
+          "n": 6000,
+          "akurasi": 0.4092,
+          "ece": 0.2459,
+          "p_gold": 0.475,
+          "top3": 1.0,
+          "f1_macro": 0.4019,
+          "mcc": 0.2082,
+          "auc": 0.8098,
+          "brier": 0.3088
+        }
+      ],
+      "id_swap": [
+        {
+          "arm": "e0-v2-before",
+          "tag": "judol_zero",
+          "tipe": "choice",
+          "n": 6000,
+          "akurasi": 0.1583,
+          "ece": 0.6506,
+          "p_gold": 0.291,
+          "top3": 1.0,
+          "f1_macro": 0.1367,
+          "mcc": 0.0,
+          "auc": 0.5726,
+          "brier": 0.5556
+        }
+      ],
+      "en": [
+        {
+          "arm": "e0-v2-before",
+          "tag": "judol_zero",
+          "tipe": "choice",
+          "n": 6000,
+          "akurasi": 0.5753,
+          "ece": 0.0577,
+          "p_gold": 0.5322,
+          "top3": 1.0,
+          "f1_macro": 0.531,
+          "mcc": 0.2713,
+          "auc": 0.784,
+          "brier": 0.2297
+        }
+      ],
+      "en_swap": [
+        {
+          "arm": "e0-v2-before",
+          "tag": "judol_zero",
+          "tipe": "choice",
+          "n": 6000,
+          "akurasi": 0.1577,
+          "ece": 0.6304,
+          "p_gold": 0.2961,
+          "top3": 1.0,
+          "f1_macro": 0.1363,
+          "mcc": -0.0585,
+          "auc": 0.3935,
+          "brier": 0.5405
+        }
+      ]
+    },
+    "flip": {
+      "id": {
+        "n": 6000,
+        "flip_rate": 0.268,
+        "mean_abs_delta": 0.21538338333333332
+      },
+      "en": {
+        "n": 6000,
+        "flip_rate": 0.4661666666666667,
+        "mean_abs_delta": 0.2986013666666667
+      }
+    }
+  },
+  "v2aug": {
+    "conditions": {
+      "id": [
+        {
+          "arm": "e0-v2aug",
+          "tag": "judol_zero",
+          "tipe": "choice",
+          "n": 6000,
+          "akurasi": 0.282,
+          "ece": 0.4288,
+          "p_gold": 0.4065,
+          "top3": 1.0,
+          "f1_macro": 0.2815,
+          "mcc": 0.1333,
+          "auc": 0.7237,
+          "brier": 0.4016
+        }
+      ],
+      "id_swap": [
+        {
+          "arm": "e0-v2aug",
+          "tag": "judol_zero",
+          "tipe": "choice",
+          "n": 6000,
+          "akurasi": 0.3795,
+          "ece": 0.2138,
+          "p_gold": 0.4773,
+          "top3": 1.0,
+          "f1_macro": 0.371,
+          "mcc": 0.1024,
+          "auc": 0.6528,
+          "brier": 0.2869
+        }
+      ],
+      "en": [
+        {
+          "arm": "e0-v2aug",
+          "tag": "judol_zero",
+          "tipe": "choice",
+          "n": 6000,
+          "akurasi": 0.1847,
+          "ece": 0.6705,
+          "p_gold": 0.2759,
+          "top3": 1.0,
+          "f1_macro": 0.1705,
+          "mcc": 0.062,
+          "auc": 0.6521,
+          "brier": 0.6117
+        }
+      ],
+      "en_swap": [
+        {
+          "arm": "e0-v2aug",
+          "tag": "judol_zero",
+          "tipe": "choice",
+          "n": 6000,
+          "akurasi": 0.246,
+          "ece": 0.4928,
+          "p_gold": 0.3652,
+          "top3": 1.0,
+          "f1_macro": 0.2428,
+          "mcc": 0.1112,
+          "auc": 0.5537,
+          "brier": 0.4521
+        }
+      ]
+    },
+    "flip": {
+      "id": {
+        "n": 6000,
+        "flip_rate": 0.21216666666666667,
+        "mean_abs_delta": 0.14612208333333332
+      },
+      "en": {
+        "n": 6000,
+        "flip_rate": 0.0725,
+        "mean_abs_delta": 0.13754363333333333
+      }
+    }
+  }
+}
