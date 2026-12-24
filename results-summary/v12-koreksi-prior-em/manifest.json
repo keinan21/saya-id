@@ -1,0 +1,137 @@
+{
+  "dibuat": "2026-12-24 12:06:41",
+  "arm": "v2-prior-em",
+  "checkpoint_awal": "keinan21/saya-base-v2",
+  "variabel": "koreksi prior EM tanpa label (post-hoc, tanpa training)",
+  "encoder": "indobenchmark/indobert-base-p1",
+  "max_len": 512,
+  "head_max_len": 256,
+  "torch": "2.11.0+cu130",
+  "gpu": 2,
+  "device": "cuda",
+  "protokol": {
+    "utama": "JUDOL_Q_ID (Bahasa Indonesia), penuh 34916 baris; raw vs EM transduktif; split dev 6000 -> test 28916 out-of-sample",
+    "diagnostik": "JUDOL_Q (Inggris), subset terkunci 6000 baris (seed=13)",
+    "split_id": {
+      "n_dev": 6000,
+      "n_test": 28916,
+      "seed": 20261224,
+      "acak_murni_tanpa_label": true
+    },
+    "formula": "Saerens et al. prior correction; EM update pi_t = mean posterior terkoreksi",
+    "pi_sumber_utama": 0.5,
+    "pi_sumber_sensitivitas": [
+      0.2,
+      0.5,
+      0.8
+    ],
+    "oracle": "hanya diagnostik, memakai prior label asli; tidak deployabel",
+    "metrik": [
+      "auc",
+      "akurasi@0.5",
+      "ece",
+      "brier",
+      "mcc",
+      "f1_macro",
+      "p_gold",
+      "p_judi_mean",
+      "pred_judi"
+    ]
+  },
+  "task_latih": [
+    "mafindo_hoax",
+    "soal_sd",
+    "indonli",
+    "hate_multilabel",
+    "emosi_emot",
+    "senti_smsa",
+    "ewallet_keluhan",
+    "kebencian_twitter",
+    "bank_digital",
+    "intent_massive",
+    "absa_hoasa",
+    "klik_clickbait",
+    "sms_spam",
+    "skd_casn",
+    "senti_nusax"
+  ],
+  "task_tahan": [
+    "bahasa_id",
+    "judol_zero",
+    "nli_wrete"
+  ],
+  "baris_latih": 43265,
+  "baris_tahan": 36816,
+  "baris_judol": 34916,
+  "baris_judol_en_subset": 6000,
+  "gagal": {},
+  "ditolak": {
+    "hoax_berita": "kornwtp/hoaxnews hanya ~250 baris (<500, melanggar aturan docs/10); pauwdanny/indonesian_hoax_news_dataset berisi terjemahan bahasa Inggris (contoh: 'Spokesperson for the Ministry of Foreign Affairs ...')",
+    "hoax_lama": "kornwtp/hoaxnews (250 baris) dan pauwdanny (terjemahan Inggris) tetap ditolak; Mafindo dipakai sebagai gantinya di v2",
+    "absa_casa": "dipakai sebagai task tahan (domain mobil vs hotel), bukan latih",
+    "judol": "sengaja jadi task tahan; dipakai di bagian 7 (evaluasi)"
+  },
+  "arm_gagal": [],
+  "em_estimasi": {
+    "protokol": {
+      "formula": "Saerens prior correction + EM tanpa label untuk pi_t",
+      "pi_sumber_utama": 0.5,
+      "split_id": {
+        "n_dev": 6000,
+        "n_test": 28916,
+        "seed": 20261224,
+        "split_memakai_label": false,
+        "dev": "dev dan test ID: acak murni, label hanya untuk menghitung metrik"
+      },
+      "catatan": "EM transduktif memakai sebaran prediksi tanpa label pada himpunan evaluasi itu sendiri; split dev->test adalah cek out-of-sample. Oracle memakai label target dan TIDAK deployabel."
+    },
+    "id_penuh": {
+      "em": {
+        "pi_hat": 0.999999999,
+        "iter": 99,
+        "konvergen": true,
+        "pi_sumber": 0.5
+      },
+      "prior_label_asli": 0.15835147210447933
+    },
+    "id_dev": {
+      "n": 6000,
+      "prior_label_asli": 0.161,
+      "em": {
+        "pi_hat": 0.999999999,
+        "iter": 97,
+        "konvergen": true,
+        "pi_sumber": 0.5
+      }
+    },
+    "id_test": {
+      "n": 28916,
+      "prior_label_asli": 0.15780190897772858
+    },
+    "en_subset": {
+      "em": {
+        "pi_hat": 0.31417485296190784,
+        "iter": 464,
+        "konvergen": true,
+        "pi_sumber": 0.5
+      },
+      "prior_label_asli": 0.15833333333333333
+    },
+    "referensi_nb12_raw": {
+      "id_penuh": {
+        "auc": 0.8014,
+        "akurasi": 0.409,
+        "ece": 0.2473,
+        "brier": 0.3099,
+        "mcc": 0.2117
+      },
+      "en_subset": {
+        "auc": 0.784,
+        "akurasi": 0.5753,
+        "ece": 0.0577,
+        "brier": 0.2297,
+        "mcc": 0.2713
+      }
+    }
+  }
+}

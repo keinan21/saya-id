@@ -984,3 +984,95 @@ scenario/eco sedikit turun). Champion tetap `keinan21/saya-base-v2`. Ini
 menolak resep konkret ini, bukan membuktikan augmentasi urutan tidak berguna
 pada kondisi lain; penyebab kegagalan belum dipisahkan dan tidak diklaim.
 Bobot v2aug tidak diunggah ke HF karena bukan champion; tersimpan di zip lokal.
+
+## 26. Hasil nb13: koreksi prior EM tanpa label pada v2 beku (post-hoc) — ditolak
+
+Artefak: `results-summary/v12-koreksi-prior-em/` (`metrik-prior.csv`,
+`sensitivitas-pi-sumber.csv`, `estimasi-prior.json`, `manifest.json`,
+`status-run.csv`, README); zip lengkap `results/saya-prior-em-hasil.zip`
+(1,33 MB; berisi `per-baris-id.csv` + output lain; tidak di-commit).
+Kernel: `muhammadyusufsintara/saya-koreksi-prior-em` (T4×2, tanpa training),
+status COMPLETE ±7 menit. Checkpoint beku `keinan21/saya-base-v2`; satu
+variabel = koreksi prior Saerens et al. + estimasi prior target dengan EM
+tanpa label. Tidak ada training, data latih baru, atau bobot baru.
+
+Protokol dikunci sebelum hasil: arena utama judol pertanyaan Bahasa Indonesia
+`JUDOL_Q_ID` penuh 34.916 baris (ambang 0,5); diagnostik Inggris `JUDOL_Q`
+subset terkunci 6.000 baris (seed=13); prior sumber utama `pi_s = 0,5` (netral
+biner) + sensitivitas {0,2; 0,5; 0,8}; dua mode evaluasi: transduktif pada
+himpunan evaluasi tanpa label dan split dev 6.000 → test 28.916 acak murni
+tanpa label (seed=20261224); oracle prior label asli hanya diagnostik, bukan
+deployabel. Sanity check mentah ID: AUC 0,8014, ECE 0,2473, Brier 0,3099,
+p_gold 0,4743 identik dengan nb12; akurasi 0,4087 vs 0,4090 dan F1/MCC beda
+0,0002–0,0003 karena 14 baris ber-p_judi tepat 0,5 (ambang ≥0,5 memilih
+`judi`, Laya memilih `bukan_judi`). EN mentah juga cocok dalam pembulatan
+(AUC 0,7840, ECE 0,0577, Brier 0,2297).
+
+### Arena utama: judol ID penuh 34.916 baris
+
+| metrik (n=34.916) | mentah | EM transduktif | oracle prior asli (diagnostik) |
+|---|---:|---:|---:|
+| AUC | 0,8014 | 0,8014 | 0,8014 |
+| akurasi@0,5 | 0,4087 | 0,1584 | **0,8579** |
+| ECE | 0,2473 | 0,8416 | **0,1009** |
+| Brier | 0,3099 | 0,8416 | **0,1176** |
+| MCC | 0,2115 | 0,0000 | **0,3110** |
+| F1 makro | 0,4017 | 0,1367 | **0,6115** |
+| p_gold | 0,4743 | 0,1584 | 0,7108 |
+| rata-rata P(judi) | 0,6000 | 1,0000 | 0,2496 |
+| prediksi judi | 25.613 | 34.916 | 1.577 |
+| pi_hat | — | 0,999999999 (99 iter) | 0,158351 (oracle) |
+
+Split dev→test out-of-sample (dev 6.000, test 28.916; prior judi asli dev
+0,1610, test 0,1578): test mentah akurasi 0,4079, AUC 0,8040, Brier 0,3099,
+MCC 0,2129; EM di-fit di dev tanpa label memberi `pi_hat = 0,999999999`
+(97 iter) dan pada test akurasi 0,1578, AUC 0,8040, Brier 0,8422, MCC 0,
+P(judi) rata-rata 1,0000 — seluruh 28.916 test dijawab `judi`.
+
+Sensitivitas `pi_s` (transduktif): di ID semua nilai kolaps — `pi_s=0,2` →
+`pi_hat=1,0` (14 iter), `pi_s=0,5` → `1,0` (99 iter), `pi_s=0,8` → `0,0`
+(31 iter, semua `bukan_judi`, akurasi 0,8416, ECE 0,1584, Brier 0,1584,
+MCC 0).
+
+### Diagnostik: judol EN subset 6.000 baris
+
+| metrik (n=6.000) | mentah | EM transduktif | oracle prior asli (diagnostik) |
+|---|---:|---:|---:|
+| AUC | 0,7840 | 0,7840 | 0,7840 |
+| akurasi@0,5 | 0,5748 | **0,8468** | 0,8417 |
+| ECE | **0,0577** | 0,1600 | 0,0794 |
+| Brier | 0,2297 | 0,1424 | **0,1213** |
+| MCC | **0,2709** | 0,1696 | 0,0000 |
+| F1 makro | **0,5306** | 0,5107 | 0,4570 |
+| p_gold | 0,5322 | 0,6503 | 0,7461 |
+| rata-rata P(judi) | 0,4916 | 0,3142 | 0,1620 |
+| prediksi judi | 3.209 | 77 | 0 |
+| pi_hat | — | 0,314175 (464 iter) | 0,158333 (oracle) |
+
+Di EN, `pi_s=0,5` tidak kolaps (estimasi 0,314 vs prior asli 0,158);
+`pi_s=0,2` tetap kolaps ke `pi_hat=1,0` dan `pi_s=0,8` ke `0,0`. Meski
+akurasi dan Brier EN membaik, ECE justru memburuk (0,0577 → 0,1600), MCC
+turun (0,2709 → 0,1696), dan F1 makro turun (0,5306 → 0,5107); bukan
+perbaikan menyeluruh, apalagi arena utama ID kolaps.
+
+### Bacaan apa adanya
+
+- AUC identik persis di semua metode (0,8014 ID; 0,7840 EN), sesuai teori:
+  koreksi prior hanya transformasi monoton posterior, mengubah ambang dan
+  skala probabilitas, bukan ranking. Semua perubahan akurasi/Brier/ECE/MCC
+  murni efek ambang/kalibrasi.
+- **Arena utama gagal total.** EM tanpa label pada ID berkonvergensi ke batas
+  `pi_hat≈1` baik transduktif maupun dev→test, menjawab `judi` untuk semua
+  34.916 baris; akurasi 0,1584 = baseline minoritas, Brier/ECE 0,8416, MCC 0.
+  Semua `pi_s` yang diuji kolaps ke satu kelas. Metode tidak bisa dipakai.
+- Oracle dengan prior asli menunjukkan masalah kalibrasi/prior memang nyata:
+  akurasi 0,8579 vs 0,4087, MCC 0,3110 vs 0,2115, Brier 0,1176 vs 0,3099,
+  ECE 0,1009 vs 0,2473 — tetapi memakai label target, tidak deployabel.
+  Dengan `pi_s=0,5` yang jauh dari distribusi keluaran v2 (rata-rata P(judi)
+  mentah 0,600 padahal prior asli 0,158), titik tetap EM terdorong ke batas.
+  Ini menolak resep EM tanpa label ini pada v2, bukan membuktikan semua
+  koreksi prior tidak berguna; koreksi dengan prior target berlabel/dev sah
+  adalah eksperimen terpisah.
+- **Vonis:** nb13 **ditolak** sebagai metode deployabel; champion tetap
+  `keinan21/saya-base-v2`. Tidak ada bobot baru yang dibuat/diunggah. Butir 2
+  docs/13 ditandai teruji dan ditolak pada protokol ini.

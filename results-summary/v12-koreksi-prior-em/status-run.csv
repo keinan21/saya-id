@@ -1,0 +1,3 @@
+arm,tahap,catatan
+v2-prior-em,eval mulai,checkpoint champion v2 beku; ID penuh + EN subset 6000
+v2-prior-em,analisis selesai,ID penuh raw vs EM vs oracle; split dev->test; EN subset; sensitivitas pi_sumber

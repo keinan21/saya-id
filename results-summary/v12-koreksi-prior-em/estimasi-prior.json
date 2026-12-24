@@ -1,0 +1,62 @@
+{
+  "protokol": {
+    "formula": "Saerens prior correction + EM tanpa label untuk pi_t",
+    "pi_sumber_utama": 0.5,
+    "split_id": {
+      "n_dev": 6000,
+      "n_test": 28916,
+      "seed": 20261224,
+      "split_memakai_label": false,
+      "dev": "dev dan test ID: acak murni, label hanya untuk menghitung metrik"
+    },
+    "catatan": "EM transduktif memakai sebaran prediksi tanpa label pada himpunan evaluasi itu sendiri; split dev->test adalah cek out-of-sample. Oracle memakai label target dan TIDAK deployabel."
+  },
+  "id_penuh": {
+    "em": {
+      "pi_hat": 0.999999999,
+      "iter": 99,
+      "konvergen": true,
+      "pi_sumber": 0.5
+    },
+    "prior_label_asli": 0.15835147210447933
+  },
+  "id_dev": {
+    "n": 6000,
+    "prior_label_asli": 0.161,
+    "em": {
+      "pi_hat": 0.999999999,
+      "iter": 97,
+      "konvergen": true,
+      "pi_sumber": 0.5
+    }
+  },
+  "id_test": {
+    "n": 28916,
+    "prior_label_asli": 0.15780190897772858
+  },
+  "en_subset": {
+    "em": {
+      "pi_hat": 0.31417485296190784,
+      "iter": 464,
+      "konvergen": true,
+      "pi_sumber": 0.5
+    },
+    "prior_label_asli": 0.15833333333333333
+  },
+  "referensi_nb12_raw": {
+    "id_penuh": {
+      "auc": 0.8014,
+      "akurasi": 0.409,
+      "ece": 0.2473,
+      "brier": 0.3099,
+      "mcc": 0.2117
+    },
+    "en_subset": {
+      "auc": 0.784,
+      "akurasi": 0.5753,
+      "ece": 0.0577,
+      "brier": 0.2297,
+      "mcc": 0.2713
+    }
+  }
+}

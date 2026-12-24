@@ -81,6 +81,15 @@ kita pasang tanpa training ulang, dan lebih masuk akal daripada mengutak-atik am
 2. **Koreksi prior EM tanpa label pada dev untuk task dengan prior jauh berbeda**
    (judol 84/16). Bukti: arXiv:2610.26325. Murah, tanpa training, dan tidak menyentuh
    test set.
+   **Hasil uji kita (nb13, 2026-12-24): ditolak pada v2.** Dengan v2 beku, EM tanpa
+   label (`pi_s=0,5`) di arena utama judol ID penuh kolaps ke `pi_hat≈1` (semua 34.916
+   dijawab `judi`; akurasi 0,4087 → 0,1584, Brier 0,3099 → 0,8416, MCC 0,2115 → 0);
+   split dev 6.000 → test 28.916 juga kolaps. Semua sensitivitas `pi_s` ∈ {0,2,0,5,0,8}
+   kolaps di ID. Oracle prior asli (diagnostik, pakai label) menaikkan akurasi ke
+   0,8579/MCC 0,3110, tetapi bukan deployabel. Di EN subset EM tidak kolaps
+   (`pi_hat=0,314` vs asli 0,158) namun ECE memburuk 0,0577 → 0,1600 dan MCC turun
+   0,2709 → 0,1696. Jangan pakai resep EM tanpa label ini pada v2; koreksi prior
+   dengan label/dev sah tetap belum diuji.
 3. **Jangan bertumpu pada warmup head-only.** Bukti: ablasi 2610.17205. Warmup hanya
    untuk stabilitas, bukan untuk menguji transfer.
 4. **Untuk nb09/Sailor: head readout diinisialisasi dari baris LM-head token kode opsi**,
