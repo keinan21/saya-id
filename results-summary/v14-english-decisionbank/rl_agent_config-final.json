@@ -1,0 +1,123 @@
+{
+  "encoder": "RikkaBotan/NexteraBERTv2-base",
+  "encoder_revisi": "4c7e93dfc8480cfd9e1d91e8070866242ea0da9c",
+  "head_layers": 2,
+  "max_len": 512,
+  "head_max_len": 256,
+  "option_layout": "sequential",
+  "fine_tuned": true,
+  "temperature": [
+    1.380615234375,
+    1.6090391874313354,
+    1.2910819053649902
+  ],
+  "training": {
+    "encoder": "RikkaBotan/NexteraBERTv2-base",
+    "encoder_revisi": "4c7e93dfc8480cfd9e1d91e8070866242ea0da9c",
+    "head_layers": 2,
+    "max_len": 512,
+    "head_max_len": 256,
+    "epochs": 2,
+    "micro_batch": 8,
+    "grad_accum": 4,
+    "world_size": 2,
+    "effective_batch": 64,
+    "encoder_lr": 2.5e-05,
+    "head_lr": 0.0001,
+    "min_lr": 1e-06,
+    "weight_decay": 0.01,
+    "grad_clip": 1.0,
+    "seed": 20261224,
+    "amp": true,
+    "loss": "soft_ce",
+    "shuffle_options": [],
+    "gradient_checkpointing": "inner set_gradient_checkpointing(True) + head_checkpointing=True",
+    "optimizer": "AdamW",
+    "scheduler": "cosine",
+    "option_layout": "sequential",
+    "eval_batch": 16,
+    "parallel": "DDP torchrun 2 GPU; find_unused_parameters=True",
+    "effective_batch_formula": "micro_batch 8/GPU x world_size 2 x grad_accum 4",
+    "steps_per_epoch_per_rank": 1500,
+    "updates_per_epoch": 375,
+    "total_updates": 750,
+    "n_per_rank": 12000,
+    "dropped_tail": 0,
+    "history": [
+      {
+        "epoch": 1,
+        "mean_loss": 1.0113,
+        "seconds": 746.7,
+        "steps": 1500,
+        "updates": 375,
+        "world_size": 2,
+        "ckpt": "ckpt_epoch1"
+      },
+      {
+        "epoch": 2,
+        "mean_loss": 0.7022,
+        "seconds": 741.6,
+        "steps": 1500,
+        "updates": 375,
+        "world_size": 2,
+        "ckpt": "ckpt_final"
+      }
+    ],
+    "epoch_selesai": 2
+  },
+  "calibration": {
+    "fit_split": "dev (family unseen dari train)",
+    "fit_n": 15621,
+    "qtype_order": [
+      "choice",
+      "score",
+      "noul"
+    ],
+    "before": {
+      "temperature": [
+        0.999994158744812,
+        1.0000057220458984,
+        0.9999926686286926
+      ],
+      "temperature_clamped": {},
+      "n_by_bucket": {
+        "noul:2": 5970,
+        "choice:3-5": 1927,
+        "choice:2": 2414,
+        "score:3-5": 2360,
+        "score:6-10": 2527,
+        "choice:6-10": 389,
+        "choice:11+": 34
+      }
+    },
+    "after": {
+      "temperature": [
+        1.380615234375,
+        1.6090391874313354,
+        1.2910819053649902
+      ],
+      "temperature_by_options": {
+        "noul:2": 1.2910819053649902,
+        "choice:2": 1.2561918497085571,
+        "score:3-5": 1.3632069826126099,
+        "score:6-10": 1.8825067281723022
+      },
+      "temperature_clamped": {},
+      "n_by_bucket": {
+        "noul:2": 5970,
+        "choice:3-5": 1927,
+        "choice:2": 2414,
+        "score:3-5": 2360,
+        "score:6-10": 2527,
+        "choice:6-10": 389,
+        "choice:11+": 34
+      }
+    }
+  },
+  "temperature_by_options": {
+    "noul:2": 1.2910819053649902,
+    "choice:2": 1.2561918497085571,
+    "score:3-5": 1.3632069826126099,
+    "score:6-10": 1.8825067281723022
+  }
+}

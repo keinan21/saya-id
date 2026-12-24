@@ -1,0 +1,9 @@
+split,stage,cal,group,name,n,loss,accuracy,mean_confidence,ece,brier,brier_top1
+dev,before,raw,overall,all,15621,1.104,0.3625,0.3701,0.0261,0.5145,0.2072
+dev,before,calibrated,overall,all,15621,1.104,0.3625,0.3701,0.0261,0.5145,0.2072
+test,before,raw,overall,all,21399,1.1589,0.3399,0.3544,0.0254,0.5585,0.2049
+test,before,calibrated,overall,all,21399,1.1589,0.3399,0.3544,0.0254,0.5585,0.2049
+dev,after,raw,overall,all,15621,0.9152,0.5638,0.6344,0.0708,0.396,0.195
+dev,after,calibrated,overall,all,15621,0.8863,0.5638,0.5764,0.0386,0.3852,0.1892
+test,after,raw,overall,all,21399,0.7322,0.6662,0.6929,0.045,0.3235,0.1666
+test,after,calibrated,overall,all,21399,0.7405,0.6662,0.6231,0.0579,0.3252,0.1695

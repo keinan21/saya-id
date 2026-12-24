@@ -1,0 +1,66 @@
+{
+  "config": {
+    "encoder": "RikkaBotan/NexteraBERTv2-base",
+    "encoder_revisi": "4c7e93dfc8480cfd9e1d91e8070866242ea0da9c",
+    "head_layers": 2,
+    "max_len": 512,
+    "head_max_len": 256,
+    "epochs": 2,
+    "micro_batch": 8,
+    "grad_accum": 4,
+    "world_size": 2,
+    "effective_batch": 64,
+    "encoder_lr": 2.5e-05,
+    "head_lr": 0.0001,
+    "min_lr": 1e-06,
+    "weight_decay": 0.01,
+    "grad_clip": 1.0,
+    "seed": 20261224,
+    "amp": true,
+    "loss": "soft_ce",
+    "shuffle_options": [],
+    "gradient_checkpointing": "inner set_gradient_checkpointing(True) + head_checkpointing=True",
+    "optimizer": "AdamW",
+    "scheduler": "cosine",
+    "option_layout": "sequential",
+    "eval_batch": 16,
+    "parallel": "DDP torchrun 2 GPU; find_unused_parameters=True",
+    "effective_batch_formula": "micro_batch 8/GPU x world_size 2 x grad_accum 4",
+    "steps_per_epoch_per_rank": 1500,
+    "updates_per_epoch": 375,
+    "total_updates": 750,
+    "n_per_rank": 12000,
+    "dropped_tail": 0
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "mean_loss": 1.0113,
+      "seconds": 746.7,
+      "steps": 1500,
+      "updates": 375,
+      "world_size": 2,
+      "ckpt": "ckpt_epoch1"
+    },
+    {
+      "epoch": 2,
+      "mean_loss": 0.7022,
+      "seconds": 741.6,
+      "steps": 1500,
+      "updates": 375,
+      "world_size": 2,
+      "ckpt": "ckpt_final"
+    }
+  ],
+  "elapsed_detik": 1489.1,
+  "ddp": {
+    "world_size": 2,
+    "dropped_tail": 0,
+    "n_per_rank": 12000,
+    "smoke_ok": true,
+    "smoke_loss": 1.1166213750839233,
+    "smoke_encoder_grad_norm": 0.42595940828323364,
+    "smoke_encoder_grad_count": 253,
+    "smoke_head_grad_count": 31
+  }
+}

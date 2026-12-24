@@ -1076,3 +1076,103 @@ perbaikan menyeluruh, apalagi arena utama ID kolaps.
 - **Vonis:** nb13 **ditolak** sebagai metode deployabel; champion tetap
   `keinan21/saya-base-v2`. Tidak ada bobot baru yang dibuat/diunggah. Butir 2
   docs/13 ditandai teruji dan ditolak pada protokol ini.
+
+## 27. Hasil nb14: pivot Inggris DecisionBank + NexteraBERTv2-base (arm 1, 2026-12-24)
+
+Artefak: `results-summary/v14-english-decisionbank/` (`metrik.csv`,
+`metrik-ringkas.csv`, `kalibrasi.json`, `manifest.json`, `data-siap.csv`,
+`training-history.json`, `eval-before.log`, `eval-after.log`,
+`train-ddp.log`, `status-run.csv`, README); zip lengkap lokal
+`results/saya-en-decisionbank-hasil.zip` (255 MB; berisi juga
+`test-per-baris.csv` dan bobot final; tidak di-commit). Kernel:
+`muhammadyusufsintara/saya-english-decisionbank-nextera` (T4×2, status
+COMPLETE, ±36 menit termasuk unduh data + training ±24,8 menit). Pivot
+diagnostik Inggris arm pertama; **judol zero-shot tidak dievaluasi di run ini
+dan champion judol tetap `keinan21/saya-base-v2`**.
+
+Protokol dikunci sebelum hasil: `jgeuter/DecisionBank` @ `fbeee677` subset
+`DecisionBank-260k`, filter Inggris `language == "en"` atau (`language is None`
+dan `family != "j11_multilingual"`) = 250.797 baris; split level family unseen:
+test 7 family (21.399), dev 7 family (15.621), train 83 family; sampel latih
+24.000 (choice 15.453 / noul 5.819 / score 2.728), seed 20261224; 0 skip.
+Encoder `RikkaBotan/NexteraBERTv2-base` @ `4c7e93df` (768 hidden, 20 layer,
+128,75M) + head Laya 2 layer (total 143,72M), full fine-tune soft CE 2 epoch,
+LR encoder 2,5e-5 / head 1e-4, cosine, min LR 1e-6, AdamW wd 0,01, grad clip
+1,0, fp16 autocast, gradient checkpointing encoder dalam + head, `MAX_LEN=512`,
+`HEAD_MAX_LEN=256`, tanpa augmentasi urutan/LoRA/encoder beku. Training dan
+evaluasi before/after memakai **DDP 2 GPU sekaligus** (`torchrun
+--nproc_per_node=2`); effective batch 64 = micro 8/GPU × 2 GPU × accum 4;
+`find_unused_parameters=True`, `no_sync` pada microstep non-update. Eval 2
+GPU sharding urut panjang `order[rank::2]` lalu merge per indeks asli.
+
+Bug yang muncul dan diperbaiki: attempt pertama kernel ERROR sebelum training
+di eval-before karena layer `swa` remote encoder memanggil FlexAttention
+terkompilasi Triton; di T4 gagal `No valid triton configs ... OutOfMemoryError:
+out of resource: triton_tem_fused_flex_attention_0 Required: 65536 Hardware
+limit:65536`. Perbaikan (commit `883f2ab`): `paksa_sdpa(model)` menyetel
+`HAS_FLEX_ATTENTION=False` pada modul remote encoder sehingga layer `swa`
+memakai fallback SDPA (numerik setara); dipasang di gate, loader checkpoint,
+script training, dan script eval. Attempt kedua COMPLETE; gate save/reload
+`max_diff=9,49e-6`, smoke fwd+bwd DDP lolos (`loss=1,1166`,
+`encoder_grad_norm=0,4260`, 253 grad encoder / 31 grad head).
+
+### Metrik overall (dev & test, family unseen)
+
+| split | tahap | n | loss | akurasi | mean conf | ECE | Brier | Brier top1 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| dev | before (head acak) | 15.621 | 1,1040 | 0,3625 | 0,3701 | 0,0261 | 0,5145 | 0,2072 |
+| dev | after raw | 15.621 | 0,9152 | 0,5638 | 0,6344 | 0,0708 | 0,3960 | 0,1950 |
+| dev | after calibrated | 15.621 | 0,8863 | 0,5638 | 0,5764 | **0,0386** | **0,3852** | **0,1892** |
+| test | before (head acak) | 21.399 | 1,1589 | 0,3399 | 0,3544 | 0,0254 | 0,5585 | 0,2049 |
+| test | after raw | 21.399 | **0,7322** | **0,6662** | 0,6929 | **0,0450** | **0,3235** | **0,1666** |
+| test | after calibrated | 21.399 | 0,7405 | 0,6662 | 0,6231 | 0,0579 | 0,3252 | 0,1695 |
+
+### Test per qtype (raw before → after)
+
+| qtype | n | akurasi before → after | loss after | ECE after | Brier after |
+|---|---:|---:|---:|---:|---:|
+| choice | 9.198 | 0,3752 → **0,7158** | 0,5777 | 0,0338 | 0,3056 |
+| score | 5.860 | 0,1642 → **0,5852** | 1,1402 | 0,1050 | 0,3466 |
+| noul | 6.341 | 0,4510 → **0,6690** | 0,5792 | 0,0359 | 0,3282 |
+
+### Test per family unseen (raw before → after)
+
+| family | n | akurasi before → after | loss after | ECE after |
+|---|---:|---:|---:|---:|
+| boolq | 2.094 | 0,6151 → **0,5086** (turun) | 0,7027 | 0,0259 |
+| helpsteer3_pref | 2.094 | 0,1543 → 0,4537 | 1,4310 | 0,1515 |
+| imdb | 2.094 | 0,5010 → 0,9021 | 0,2434 | 0,0354 |
+| j11_llm_router | 8.835 | 0,2958 → 0,8423 | 0,4545 | 0,0239 |
+| mnli | 2.094 | 0,3157 → 0,4475 | 1,0234 | 0,0812 |
+| prosocial_safety | 2.094 | 0,1609 → 0,4327 | 1,4603 | 0,1532 |
+| rules_boolean | 2.094 | 0,4785 → 0,5091 | 0,7035 | 0,0590 |
+
+Truncation (`MAX_LEN=512`, `HEAD_MAX_LEN=256`): train 2.376/24.000
+(9,90%; choice 7,65%, score 30,54%, noul 6,20%); dev 3.013/15.621 (19,29%;
+score 30,98%); test 7.107/21.399 (**33,21%**; choice 25,29%, score **51,96%**,
+noul 27,38%). Test lebih terpotong daripada train/dev; semua angka test adalah
+hasil di bawah protokol terpotong ini.
+
+### Bacaan apa adanya
+
+- **Belajar terjadi arah benar, tetapi tidak merata.** Test soft CE turun
+  1,1589 → 0,7322, akurasi 0,3399 → 0,6662, Brier 0,5585 → 0,3235; dev
+  0,3625 → 0,5638. Angka before adalah encoder pretrained + head acak (bukan
+  baseline terlatih; ECE rendah karena distribusi dekat uniform), jadi bukan
+  pembanding kapasitas model.
+- **Tidak semua family unseen ikut naik.** 6/7 family test naik dibanding head
+  acak, tetapi `boolq` turun 0,6151 → 0,5086; `mnli` (0,4475),
+  `helpsteer3_pref` (0,4537), `prosocial_safety` (0,4327), dan
+  `rules_boolean` (0,5091) masih rendah. Kenaikan terbesar dari `imdb`
+  (0,9021) dan `j11_llm_router` (0,8423); dua family ini dominan menentukan
+  overall. `score` tetap tipe paling lemah (akurasi 0,5852, loss 1,1402,
+  ECE 0,1050) dan paling banyak terpotong (51,96% test).
+- **Kalibrasi temperature per qtype tidak generalisasi.** Di dev temperatur
+  [1,381; 1,609; 1,291] memperbaiki ECE 0,0708 → 0,0386 dan Brier 0,3960 →
+  0,3852; di test family unseen justru memperburuk ECE 0,0450 → 0,0579 dan
+  Brier 0,3235 → 0,3252. Jangan pakai kalibrasi dev ini sebagai klaim test.
+- **Vonis:** arm Inggris pertama **menunjukkan sinyal transfer unseen-family
+  dan layak dilanjutkan sebagai pivot diagnostik**, bukan champion baru dan
+  bukan bukti menggantikan arena judol. Champion tetap `keinan21/saya-base-v2`;
+  tidak ada bobot diunggah ke HF karena lisensi DecisionBank campuran
+  (unknown/non-komersial) belum diaudit. Zips/bobot hanya di lokal.
