@@ -3,6 +3,10 @@
 Proyek: membangun **decision model** kecil (encoder ~150–400M atau Qwen3-0.6B) yang
 membaca satu pesan lalu menjawab pertanyaan bertipe — tanpa menulis kalimat.
 
+> **Proyek terpisah:** eksperimen Bahasa Inggris ada di folder mandiri
+> [`next-laya/`](next-laya/README.md) — tujuan: membuat Laya lebih ringan dan
+> lebih akurat. Tidak dicampur dengan Saya (judol Indonesia) di dokumen ini.
+
 Konteks: riset awal dilakukan pada katalog
 [awesome-system-one](https://github.com/andyrewlee/awesome-system-one) untuk memetakan
 model kecil, kelemahannya, dan celah risetnya. Semua temuan dipindahkan ke folder ini.

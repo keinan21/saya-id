@@ -1,4 +1,5 @@
-Saya English pivot -- DecisionBank + NexteraBERTv2-base (arm pertama)
+Next-Laya arm 1 -- DecisionBank + NexteraBERTv2-base
+tujuan: membuat Laya lebih ringan dan lebih akurat; proyek mandiri terpisah dari Saya/judol
 dataset: jgeuter/DecisionBank @ fbeee67758966fe78bfb008b28fc771924c0bc71 (DecisionBank-260k, filter bahasa Inggris)
 split: level family unseen; train 24000 item (sampling cap 24000), dev 15621, test 21399; skip 0
 model: RikkaBotan/NexteraBERTv2-base @ 4c7e93dfc8480cfd9e1d91e8070866242ea0da9c + head Laya 2 layer
@@ -6,7 +7,7 @@ latih: full fine-tune encoder+head, soft CE 2 epoch, LR encoder 2.5e-5 / head 1e
 paralel: DDP 2 GPU (micro 8/GPU x world 2 x accum 4 = effective batch 64); eval before/after sharded 2 GPU
 kalibrasi: temperature per qtype fit di dev -> kalibrasi.json
 catatan lisensi: campuran lisensi termasuk unknown/non-komersial; bobot di zip lokal, BELUM diunggah ke HF.
-catatan: judol tidak dievaluasi di run Inggris ini; champion judol tetap keinan21/saya-base-v2.
+catatan: label proyek di README/manifest sudah disesuaikan; path runtime/log mentah asli masih memakai `/kaggle/working/saya-en-decisionbank` (sebelum rename ke Next-Laya), isi ilmiah tidak diubah.
 
 Ringkas metrik overall (raw):
 split stage    n      loss   acc     conf   ece    brier
@@ -35,4 +36,4 @@ File ringkas: metrik.csv, metrik-ringkas.csv, kalibrasi.json, manifest.json, dat
 data-siap.csv, sampling-plan.csv, split-families.json, training-history.json, rl_agent_config-final.json,
 eval-before.log, eval-after.log, train-ddp.log, status-run.csv.
 Artefak lengkap (termasuk test-per-baris.csv dan bobot model/) ada di zip lokal
-results/saya-en-decisionbank-hasil.zip (tidak di-commit).
+next-laya/results/arm1-decisionbank-nextera-hasil.zip (tidak di-commit).

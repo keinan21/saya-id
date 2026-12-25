@@ -148,27 +148,3 @@ Yang dibatasi adalah kemampuan generalisasi ke opsi/tipe pertanyaan baru (uji kl
 dan untuk itu bukti tetap menunjuk kapasitas/keragaman backbone. Urutan murah:
 DAPT ringan dulu (30-50M token, 1 epoch, replay) -> ukur baterai klaim -> baru
 putuskan large+proyeksi atau mmBERT-base.
-
-## Hasil uji arm English DecisionBank + NexteraBERTv2-base (nb14, 2026-12-24)
-
-Implementasi pertama resep DecisionBank (arXiv:2610.17205) di Bahasa Inggris:
-`RikkaBotan/NexteraBERTv2-base` + head Laya 2 layer, full fine-tune soft CE
-2 epoch, DDP 2×T4, 24.000 sampel train dari 83 family, dev/test 7 family unseen
-masing-masing. Detail protokol dan tabel lengkap ada di docs/11 §27.
-
-- Sinyal belajar unseen-family nyata: test akurasi 0,3399 (head acak) → 0,6662,
-  loss 1,1589 → 0,7322, Brier 0,5585 → 0,3235; dev 0,3625 → 0,5638.
-- Tidak merata: 6/7 family test naik, tetapi `boolq` turun 0,6151 → 0,5086 dan
-  empat family lain hanya 0,43–0,51 (`mnli`, `helpsteer3_pref`,
-  `prosocial_safety`, `rules_boolean`). `score` paling lemah (akurasi 0,5852,
-  ECE 0,1050) dan 51,96% item test-nya terpotong; total test terpotong 33,21%.
-- Kalibrasi temperature per qtype dari dev membantu dev (ECE 0,0708 → 0,0386)
-  tetapi merusak test unseen-family (ECE 0,0450 → 0,0579) — tidak dipakai
-  sebagai klaim.
-- Catatan operasional: encoder remote memilih FlexAttention langsung saat CUDA;
-  di T4 gagal Triton (shared-memory OOM), jadi layer `swa` dipaksa ke fallback
-  SDPA (`HAS_FLEX_ATTENTION=False`) pada loader/gate/script. Ini syarat khusus
-  arm Nextera di T4.
-- Lisensi DecisionBank campuran termasuk unknown/non-komersial → bobot belum
-  diunggah; champion judol tetap `keinan21/saya-base-v2` dan arena judol tidak
-  diubah oleh pivot ini.

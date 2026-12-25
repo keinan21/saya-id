@@ -1,6 +1,8 @@
 {
   "dibuat": "2026-12-24 16:36:49",
-  "arm": "en-decisionbank-nextera-base",
+  "proyek": "next-laya",
+  "tujuan": "Laya lebih ringan dan lebih akurat (arm 1: DecisionBank English unseen-family; 143.72M)",
+  "arm": "next-laya-v1-decisionbank-nextera-base",
   "dataset": {
     "id": "jgeuter/DecisionBank",
     "revision": "fbeee67758966fe78bfb008b28fc771924c0bc71",
@@ -187,7 +189,7 @@
   },
   "protokol": {
     "utama": "DecisionBank English (filter bahasa terkunci), split level family unseen untuk dev/test",
-    "tetap": "judol tidak dievaluasi di run Inggris ini; champion judol tetap keinan21/saya-base-v2",
+    "lingkup": "proyek mandiri Next-Laya; arena DecisionBank English unseen-family; tanpa arena judol",
     "training": "full fine-tune encoder+head, soft CE, tanpa LoRA, tanpa frozen encoder, tanpa augmentasi urutan; DDP 2 GPU (micro 8/GPU x world 2 x accum 4 = effective batch 64)",
     "evaluasi": "dev/test unseen families; inferensi paralel 2 GPU (sharding + merge by index); before (head acak) vs after; temperature scaling per qtype fit di dev",
     "paralel": "semua tahap inferensi before/after + training memakai 2 GPU sekaligus via torch.distributed.run",
