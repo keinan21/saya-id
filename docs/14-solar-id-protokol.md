@@ -45,8 +45,9 @@ sampler dengan carve-out di bawah. Semua domain dipakai apa adanya (Q9).
 ## Terjemahan (`scripts/translate_solar.py`, notebook 14)
 
 - Mesin utama: **`Helsinki-NLP/opus-mt-en-id`** (Apache-2.0) di GPU Kaggle,
-  greedy, batch 64. Fallback hanya bila audit gagal: LLM murah via API yang
-  mendukung Indonesia (keputusan terpisah, cap keras $100).
+  greedy, batch 64 per GPU, 2 worker (cuda:0 + cuda:1). Fallback hanya bila
+  audit gagal: LLM murah via API yang mendukung Indonesia (keputusan
+  terpisah, cap keras $100).
 - Diterjemahkan: `state`, `question`, teks opsi choice/score.
 - **Tidak** diterjemahkan: token kategorikal (`false`/`true` noul, level
   score numerik murni), kunci/`id`, dan `target` (distribusi tidak disentuh).
@@ -102,8 +103,11 @@ apa adanya (pelajaran docs/11: semua varian pasca-v2 kalah dan ditolak).
 
 1. Unggah dataset privat `muhammadyusufsintara/saya-solar250k-en` (pool EN).
 2. Kernel `14-solar-terjemahan-opus`: smoke 50 → full 250k → split pendukung
-   → audit. (2×T4 tersedia; terjemahan cukup 1 GPU, GPU kedua tidak dipakai
-   untuk mempercepat secara paksa — jujur dicatat.)
+   → audit. **Kedua T4 dipakai penuh**: baris di-shard round-robin
+   `idx % 2` ke cuda:0/cuda:1 (satu proses + replika OPUS-MT per GPU),
+   dimerge urutan input; `device_name` + `peak_allocated_mb` per rank + baris
+   per shard masuk `*.summary.json` sebagai bukti. Kernel v1 (1 GPU) dibatalkan
+   sebelum mulai dieksekusi; v2 adalah yang jalan.
 3. Training resep v2 pada Solar-ID (notebook 15, dibuat setelah audit lolos).
 4. Eval arena beku; tulis `docs/15-hasil-solar-id.md` dengan semua angka,
    termasuk kegagalan.

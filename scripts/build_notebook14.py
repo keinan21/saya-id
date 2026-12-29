@@ -37,6 +37,9 @@ Protokol: `docs/14-solar-id-protokol.md` (terkunci sebelum run). Corpus:
 - Mesin: `Helsinki-NLP/opus-mt-en-id` (Apache-2.0), greedy, batch besar.
 - Hanya `state`+`question`+teks opsi diterjemahkan; token kategorikal
   (`false`/`true`, level score numerik) dan `target` tidak disentuh.
+- **2 GPU dipakai penuh**: baris di-shard round-robin ke cuda:0/cuda:1
+  (satu proses + satu replika model per GPU), di-merge kembali urutan input;
+  nama GPU + peak memori per rank masuk summary JSON sebagai bukti.
 - Output ditulis inkremental per baris (resume-safe): session mati di tengah
   → jalankan ulang, baris yang sudah ada dilewati.
 - Audit sampel EN vs ID di cell terakhir sebelum training apa pun.
@@ -68,8 +71,8 @@ print("scripts written:", (WORK / 'translate_solar.py').stat().st_size,
     code("""import subprocess, sys, torch
 print("torch", torch.__version__, "cuda devices:", torch.cuda.device_count(),
       [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())])
-if torch.cuda.device_count() < 1:
-    raise RuntimeError("butuh GPU")
+if torch.cuda.device_count() < 2:
+    raise RuntimeError("butuh 2 GPU (Kaggle T4 x2); terdeteksi %d" % torch.cuda.device_count())
 def run(cmd):
     print("+", " ".join(cmd), flush=True)
     r = subprocess.run(cmd, text=True)
@@ -81,14 +84,14 @@ def run(cmd):
     code("""run([sys.executable, str(WORK / "translate_solar.py"),
      "--input", str(BASE / "solar_en_250k.jsonl"),
      "--output", str(OUT / "solar_id_smoke50.jsonl"),
-     "--limit", "50", "--batch", "64"])
+     "--limit", "50", "--batch", "64", "--ngpu", "2"])
 print(open(OUT / "solar_id_smoke50.jsonl").readline()[:600])
 """),
     md("""## 2. Terjemahan penuh 250k (resume-safe; jalankan ulang bila sesi mati)"""),
     code("""run([sys.executable, str(WORK / "translate_solar.py"),
      "--input", str(BASE / "solar_en_250k.jsonl"),
      "--output", str(OUT / "solar_id_250k.jsonl"),
-     "--batch", "64", "--progress-every", "2000"])
+     "--batch", "64", "--progress-every", "2000", "--ngpu", "2"])
 """),
     md("""## 3. Split pendukung (val/cal/ood/test) — sama, inkremental"""),
     code("""for name in ["solar_en_val.jsonl", "solar_en_cal.jsonl", "solar_en_ood.jsonl", "solar_en_test.jsonl"]:
@@ -96,7 +99,7 @@ print(open(OUT / "solar_id_smoke50.jsonl").readline()[:600])
     run([sys.executable, str(WORK / "translate_solar.py"),
          "--input", str(BASE / name),
          "--output", str(OUT / out_name),
-         "--batch", "64", "--progress-every", "2000"])
+         "--batch", "64", "--progress-every", "2000", "--ngpu", "2"])
 """),
     md("""## 4. Audit sampel EN vs ID"""),
     code("""run([sys.executable, str(WORK / "audit_translation.py"),
