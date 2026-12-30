@@ -49,7 +49,7 @@ from pathlib import Path
 
 WORK = Path("/kaggle/working") if Path("/kaggle/working").exists() else Path.cwd()
 INP = Path("/kaggle/input")
-hits = sorted(INP.glob("*/solar_en_250k.jsonl")) if INP.exists() else []
+hits = sorted(INP.glob("**/solar_en_250k.jsonl")) if INP.exists() else []
 print("diag /kaggle/input:", list(INP.iterdir()) if INP.exists() else "missing")
 print("hits:", hits)
 if not hits:
