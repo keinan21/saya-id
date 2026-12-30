@@ -119,6 +119,11 @@ apa adanya (pelajaran docs/11: semua varian pasca-v2 kalah dan ditolak).
   mode limit (prefix input dalam urutan); terverifikasi lokal. Smoke v4
   membuktikan pipeline inti + 2 GPU jalan (644/766 char/s saat startup,
   belum steady-state) — angka throughput resmi menunggu run full.
+- v6 (batching pooled v2, 512 sekuens): throughput naik ke ±6,5 ribu char/s
+  per GPU (±8× batching per-field), **lalu GPU1 OOM** pada window panjang
+  (512 × sekuens ±480 token; KV cache decoder). Diperbaiki dengan
+  **token-budget chunking** (budget 65.536 token per chunk terpad) + OOM
+  retry-halving; terverifikasi lokal. v7 = yang jalan.
 
 ## Urutan eksekusi
 

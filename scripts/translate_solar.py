@@ -95,24 +95,63 @@ class BatchTranslator:
     def translate_pooled(self, texts):
         """Translate a deduplicated list of unique strings.
 
-        Sorts by token length (min padding), runs large batches, returns
-        {text: translation}. Overlong inputs truncate (counted).
+        Sorts by token length (min padding), then chunks by a **token
+        budget** (batch x padded-length), not just sequence count: a chunk
+        of 512 long sequences OOMs the decoder KV cache on a 16GB T4,
+        while 512 short ones is fine. On OOM the chunk is halved and
+        retried (down to 1), so a single window can never kill the run.
+        Overlong inputs truncate (counted).
         """
         torch = self.torch
         order = sorted(texts, key=lambda t: self.tok_len(t))
         results = {}
-        for s in range(0, len(order), self.batch):
-            chunk = order[s:s + self.batch]
-            enc = self.tok(chunk, return_tensors="pt", padding=True,
-                           truncation=True, max_length=MAX_SRC_TOKENS).to(self.device)
-            if enc["input_ids"].shape[1] >= MAX_SRC_TOKENS:
-                self.n_truncated += int((enc["attention_mask"].sum(1) >= MAX_SRC_TOKENS).sum().item())
-            with torch.no_grad():
-                gen = self.model.generate(**enc, num_beams=1, max_length=512)
-            for src, dst in zip(chunk, self.tok.batch_decode(gen, skip_special_tokens=True)):
-                results[src] = dst
-            self.n_pieces += len(chunk)
+        chunks, cur = [], []
+        cur_max = 0
+        for t in order:
+            n = self.tok_len(t)
+            new_max = max(cur_max, n)
+            if cur and (len(cur) + 1) * new_max > self._token_budget():
+                chunks.append(cur)
+                cur, cur_max = [], 0
+                new_max = n
+            cur.append(t)
+            cur_max = new_max
+            if len(cur) >= self.batch:
+                chunks.append(cur)
+                cur, cur_max = [], 0
+        if cur:
+            chunks.append(cur)
+        for chunk in chunks:
+            self._translate_chunk(chunk, results)
         return results
+
+    def _token_budget(self):
+        # ~ decoder KV + cross-attention fits comfortably on 16GB T4.
+        return 65536
+
+    def _translate_chunk(self, chunk, results):
+        torch = self.torch
+        try:
+            self._run_chunk(chunk, results)
+        except torch.OutOfMemoryError:
+            torch.cuda.empty_cache()
+            if len(chunk) == 1:
+                raise
+            mid = len(chunk) // 2
+            self._translate_chunk(chunk[:mid], results)
+            self._translate_chunk(chunk[mid:], results)
+
+    def _run_chunk(self, chunk, results):
+        torch = self.torch
+        enc = self.tok(chunk, return_tensors="pt", padding=True,
+                       truncation=True, max_length=MAX_SRC_TOKENS).to(self.device)
+        if enc["input_ids"].shape[1] >= MAX_SRC_TOKENS:
+            self.n_truncated += int((enc["attention_mask"].sum(1) >= MAX_SRC_TOKENS).sum().item())
+        with torch.no_grad():
+            gen = self.model.generate(**enc, num_beams=1, max_length=512)
+        for src, dst in zip(chunk, self.tok.batch_decode(gen, skip_special_tokens=True)):
+            results[src] = dst
+        self.n_pieces += len(chunk)
 
 
 def translate_window(rows, translator: BatchTranslator):
