@@ -99,6 +99,17 @@ Kriteria baca: model baru dinyatakan lebih baik hanya bila AUC judol-ID
 mengungguli champion **dan** guardrail tidak kolaps. Kekalahan dilaporkan
 apa adanya (pelajaran docs/11: semua varian pasca-v2 kalah dan ditolak).
 
+## Kegagalan kernel sebelum run pertama (tercatat, bukan hasil)
+
+- v1/v2 ERROR di cell input: dataset ter-mount di
+  `/kaggle/input/datasets/<owner>/<slug>/` (dua level); glob satu level
+  tidak menemukannya. v3 memakai glob rekursif.
+- v3 ERROR di smoke: file `translate_solar.py` hasil tulis notebook punya
+  baris `"""` yatim (bug generator membungkus source). v4 memakai
+  `repr()` untuk embedding; embedded source diverifikasi compile lokal
+  sebelum push. Tidak ada translation/training pada v1–v3; tidak ada angka
+  yang bisa dipakai dari versi-versi itu.
+
 ## Urutan eksekusi
 
 1. Unggah dataset privat `muhammadyusufsintara/saya-solar250k-en` (pool EN).

@@ -61,8 +61,8 @@ print("BASE:", BASE)
 for name in ["solar_en_val.jsonl", "solar_en_cal.jsonl", "solar_en_ood.jsonl", "solar_en_test.jsonl"]:
     print(name, (BASE / name).exists())
 """),
-    code("""TRANSLATE_SRC = r'''""" + '"""\n' + TRANSLATE_SRC + '"""' + " r'''\n"),
-    code("""AUDIT_SRC = r'''""" + '"""\n' + AUDIT_SRC + '"""' + " r'''\n"),
+    code("TRANSLATE_SRC = " + repr(TRANSLATE_SRC) + "\n"),
+    code("AUDIT_SRC = " + repr(AUDIT_SRC) + "\n"),
     code("""(WORK / "translate_solar.py").write_text(TRANSLATE_SRC, encoding="utf-8")
 (WORK / "audit_translation.py").write_text(AUDIT_SRC, encoding="utf-8")
 print("scripts written:", (WORK / 'translate_solar.py').stat().st_size,
