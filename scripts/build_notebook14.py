@@ -34,7 +34,8 @@ Protokol: `docs/14-solar-id-protokol.md` (terkunci sebelum run). Corpus:
 `SargeDev/solar-decisions-corpus-v4` @ `2b91072c…` (Apache-2.0), pool train
 250k baris pertama (file order) + split val/cal/ood/test penuh.
 
-- Mesin: `Helsinki-NLP/opus-mt-en-id` (Apache-2.0), greedy, batch besar.
+- Mesin: `Helsinki-NLP/opus-mt-en-id` (Apache-2.0), greedy, batching pooled
+  lintas baris (512 sekuens per `generate`, window 4000 baris per GPU).
 - Hanya `state`+`question`+teks opsi diterjemahkan; token kategorikal
   (`false`/`true`, level score numerik) dan `target` tidak disentuh.
 - **2 GPU dipakai penuh**: baris di-shard round-robin ke cuda:0/cuda:1
@@ -80,18 +81,23 @@ def run(cmd):
         raise RuntimeError(f"gagal rc={r.returncode}: {' '.join(cmd)}")
     return r
 """),
-    md("""## 1. Smoke 50 baris dulu (cek cepat sebelum full)"""),
+    md("""## 1. Smoke 200 baris dulu (batching pooled v2; ukur throughput nyata)"""),
     code("""run([sys.executable, str(WORK / "translate_solar.py"),
      "--input", str(BASE / "solar_en_250k.jsonl"),
      "--output", str(OUT / "solar_id_smoke50.jsonl"),
-     "--limit", "50", "--batch", "64", "--ngpu", "2"])
+     "--limit", "200", "--batch", "512", "--ngpu", "2"])
 print(open(OUT / "solar_id_smoke50.jsonl").readline()[:600])
+_smoke = json.loads((OUT / "solar_id_smoke50.summary.json").read_text())
+for _w in _smoke["workers"]:
+    print("SMOKE gpu%d %s peak %.0fMB chars/s %.0f truncated %d" % (
+        _w["gpu_id"], _w.get("device_name"), _w.get("peak_allocated_mb") or -1,
+        _w.get("chars_per_s") or -1, _w["n_truncated_pieces"]))
 """),
     md("""## 2. Terjemahan penuh 250k (resume-safe; jalankan ulang bila sesi mati)"""),
     code("""run([sys.executable, str(WORK / "translate_solar.py"),
      "--input", str(BASE / "solar_en_250k.jsonl"),
      "--output", str(OUT / "solar_id_250k.jsonl"),
-     "--batch", "64", "--progress-every", "2000", "--ngpu", "2"])
+     "--batch", "512", "--window-rows", "4000", "--progress-every", "4000", "--ngpu", "2"])
 """),
     md("""## 3. Split pendukung (val/cal/ood/test) — sama, inkremental"""),
     code("""for name in ["solar_en_val.jsonl", "solar_en_cal.jsonl", "solar_en_ood.jsonl", "solar_en_test.jsonl"]:
@@ -99,7 +105,7 @@ print(open(OUT / "solar_id_smoke50.jsonl").readline()[:600])
     run([sys.executable, str(WORK / "translate_solar.py"),
          "--input", str(BASE / name),
          "--output", str(OUT / out_name),
-         "--batch", "64", "--progress-every", "2000", "--ngpu", "2"])
+         "--batch", "512", "--window-rows", "4000", "--progress-every", "4000", "--ngpu", "2"])
 """),
     md("""## 4. Audit sampel EN vs ID"""),
     code("""run([sys.executable, str(WORK / "audit_translation.py"),

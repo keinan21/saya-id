@@ -1,36 +1,39 @@
 #!/usr/bin/env python3
 """Translate Solar-decisions corpus EN -> ID with OPUS-MT on Kaggle GPU(s).
 
-Reads a JSONL pool (rows with state/question/options/kind + metadata),
-translates state, question and option texts with Helsinki-NLP/opus-mt-en-id
-(batched, GPU), leaving categorical tokens untouched:
-  - noul options ["false","true"] pass through
-  - score options that are pure numbers pass through
-  - target distribution and all metadata fields pass through unchanged
+Pipeline (v2, batched properly):
+  Rows are parsed first, then ALL short fields (state/question/option texts
+  <= MAX_SRC_TOKENS) from a large window of rows are pooled, deduplicated,
+  sorted by token length, and translated in a handful of large GPU batches
+  (``--batch`` sequences per generate call). Long fields are sentence-split
+  and their pieces enter the same pool. Results map back by exact text, so
+  chunking never changes semantics. Categorical tokens (noul false/true,
+  numeric score options) and the ``target`` distribution pass through
+  untouched.
 
 With --ngpu 2 the row stream is sharded round-robin across cuda:0/cuda:1
 (one worker process + one model replica per GPU); shard outputs are merged
 back in input order at the end. Each shard file is written incrementally
-(resume-safe: ids already present are skipped) and carries its own progress
-+ summary JSON including the GPU name and peak memory, so 2-GPU use is
-provable from artifacts. Input is never modified.
+(resume-safe: ids already present are skipped) and carries progress +
+summary JSON including GPU name and peak memory, so 2-GPU use is provable
+from artifacts. Input is never modified.
 
-Long texts (>480 tokens) are split at sentence boundaries, translated per
-sentence, and rejoined; any remaining overlong piece is truncated by the
-tokenizer and counted (n_truncated_pieces) in progress/summary JSON.
+Any piece still longer than MAX_SRC_TOKENS after sentence-splitting is
+truncated by the tokenizer and counted (n_truncated_pieces).
 """
 from __future__ import annotations
 
 import argparse
+import collections
 import json
 import os
 import re
-import sys
 import time
 from pathlib import Path
 
 MODEL_ID = "Helsinki-NLP/opus-mt-en-id"
 MAX_SRC_TOKENS = 480  # OPUS-MT Marian max position 512; keep margin
+WINDOW_ROWS = 4000    # rows buffered per translation window (per worker)
 
 
 def split_sentences(text: str):
@@ -56,8 +59,10 @@ def fields_to_translate(row):
         yield (f"opt{i}", s)
 
 
-class Translator:
-    def __init__(self, device="cuda", batch=64):
+class BatchTranslator:
+    """Collect texts, then translate them in length-sorted large batches."""
+
+    def __init__(self, device="cuda", batch=512):
         import torch
         from transformers import MarianMTModel, MarianTokenizer
 
@@ -68,70 +73,82 @@ class Translator:
         self.model = MarianMTModel.from_pretrained(MODEL_ID).to(device).eval()
         self.n_truncated = 0
         self.n_pieces = 0
+        self._len_cache = {}
 
-    def _encode_len(self, text: str) -> int:
-        return len(self.tok(text, add_special_tokens=True)["input_ids"])
+    # -- length handling -------------------------------------------------
+    def tok_len(self, text: str) -> int:
+        n = self._len_cache.get(text)
+        if n is None:
+            n = len(self.tok(text, add_special_tokens=True)["input_ids"])
+            self._len_cache[text] = n
+        return n
 
-    def translate_batch(self, texts):
-        """Translate a list of strings (already sentence-sized)."""
+    def pieces_for(self, text: str):
+        """Sentence pieces if long, else the text itself. Pieces may still
+        exceed MAX_SRC_TOKENS for pathological single sentences — those are
+        counted as truncated when translated."""
+        if self.tok_len(text) <= MAX_SRC_TOKENS:
+            return (text,)
+        return tuple(split_sentences(text) or (text,))
+
+    # -- core batched translate ------------------------------------------
+    def translate_pooled(self, texts):
+        """Translate a deduplicated list of unique strings.
+
+        Sorts by token length (min padding), runs large batches, returns
+        {text: translation}. Overlong inputs truncate (counted).
+        """
         torch = self.torch
-        out = []
-        for s in range(0, len(texts), self.batch):
-            chunk = texts[s:s + self.batch]
+        order = sorted(texts, key=lambda t: self.tok_len(t))
+        results = {}
+        for s in range(0, len(order), self.batch):
+            chunk = order[s:s + self.batch]
             enc = self.tok(chunk, return_tensors="pt", padding=True,
                            truncation=True, max_length=MAX_SRC_TOKENS).to(self.device)
             if enc["input_ids"].shape[1] >= MAX_SRC_TOKENS:
-                self.n_truncated += 1
+                self.n_truncated += int((enc["attention_mask"].sum(1) >= MAX_SRC_TOKENS).sum().item())
             with torch.no_grad():
                 gen = self.model.generate(**enc, num_beams=1, max_length=512)
-            out.extend(self.tok.batch_decode(gen, skip_special_tokens=True))
-        return out
-
-    def translate_text(self, text: str) -> str:
-        if not text.strip():
-            return text
-        if self._encode_len(text) <= MAX_SRC_TOKENS:
-            self.n_pieces += 1
-            return self.translate_batch([text])[0]
-        pieces = split_sentences(text)
-        solo = [p for p in pieces if self._encode_len(p) <= MAX_SRC_TOKENS]
-        long_pieces = [p for p in pieces if self._encode_len(p) > MAX_SRC_TOKENS]
-        translated = {}
-        if solo:
-            for p, t in zip(solo, self.translate_batch(solo)):
-                translated[p] = t
-        for p in long_pieces:  # tokenizer truncation inside translate_batch
-            self.n_pieces += 1
-            translated[p] = self.translate_batch([p])[0]
-        self.n_pieces += len(solo)
-        return " ".join(translated.get(p, p) for p in pieces)
+            for src, dst in zip(chunk, self.tok.batch_decode(gen, skip_special_tokens=True)):
+                results[src] = dst
+            self.n_pieces += len(chunk)
+        return results
 
 
-def translate_row(row, translator: Translator):
-    out = dict(row)
-    texts = dict(fields_to_translate(row))
-    keys = list(texts)
-    vals = [texts[k] for k in keys]
-    results = {}
-    shorts = [v for v in vals if translator._encode_len(v) <= MAX_SRC_TOKENS]
-    if shorts:
-        for v, t in zip(shorts, translator.translate_batch(shorts)):
-            results[v] = t
-        translator.n_pieces = getattr(translator, "n_pieces", 0) + len(shorts)
-    for v in vals:
-        if v not in results:
-            results[v] = translator.translate_text(v)
-    for k in keys:
-        if k == "state":
-            out["state"] = results[texts[k]]
-        elif k == "question":
-            out["question"] = results[texts[k]]
-        elif k.startswith("opt"):
-            i = int(k[3:])
-            opts = list(out.get("options") or [])
-            opts[i] = results[texts[k]]
-            out["options"] = opts
-    return out
+def translate_window(rows, translator: BatchTranslator):
+    """Translate all fields of `rows` via one pooled pass. Returns new rows."""
+    # Collect unique pieces (whole short fields + pieces of long fields).
+    need = set()
+    plans = []  # per row: list of (field_key, [(piece), ...])
+    for row in rows:
+        plan = []
+        for key, text in fields_to_translate(row):
+            if not text.strip():
+                plan.append((key, (text,)))
+                continue
+            pieces = translator.pieces_for(text)
+            plan.append((key, pieces))
+            need.update(pieces)
+        plans.append(plan)
+    translated = translator.translate_pooled(sorted(need)) if need else {}
+
+    out_rows = []
+    for row, plan in zip(rows, plans):
+        out = dict(row)
+        for key, pieces in plan:
+            vals = [translated[p] for p in pieces]
+            joined = " ".join(v.strip() for v in vals).strip()
+            if key == "state":
+                out["state"] = joined
+            elif key == "question":
+                out["question"] = joined
+            elif key.startswith("opt"):
+                i = int(key[3:])
+                opts = list(out.get("options") or [])
+                opts[i] = joined
+                out["options"] = opts
+        out_rows.append(out)
+    return out_rows
 
 
 def load_done_ids(out_path: Path):
@@ -157,9 +174,10 @@ def iter_input_rows(path: Path):
 
 
 def process_file(inp, outp, device, batch, limit, ngpu=1, gpu_id=0,
-                 progress_every=2000):
+                 progress_every=2000, window_rows=WINDOW_ROWS):
     """Translate this worker's shard (rows where idx % ngpu == gpu_id).
 
+    With `limit`, the worker handles at most `limit` of its shard rows.
     Returns the summary dict (also written next to the output).
     """
     os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
@@ -168,9 +186,20 @@ def process_file(inp, outp, device, batch, limit, ngpu=1, gpu_id=0,
     done = load_done_ids(outp)
     print(f"[gpu{gpu_id}] resume: {len(done)} rows already translated", flush=True)
 
-    translator = Translator(device, batch)
+    translator = BatchTranslator(device, batch)
     rows_in = rows_seen = rows_out = chars = 0
     t0 = time.time()
+
+    def flush_window(buf):
+        nonlocal rows_out
+        if not buf:
+            return
+        for out_row in translate_window(buf, translator):
+            fout.write(json.dumps(out_row, ensure_ascii=False) + "\n")
+            rows_out += 1
+        fout.flush()
+
+    buf = []
     with inp.open(encoding="utf-8") as fin, outp.open("a", encoding="utf-8") as fout:
         for idx, line in enumerate(fin):
             if not line.strip():
@@ -179,28 +208,28 @@ def process_file(inp, outp, device, batch, limit, ngpu=1, gpu_id=0,
             if idx % ngpu != gpu_id:
                 continue
             rows_seen += 1
-            if limit is not None and rows_out >= limit and rows_seen > limit:
-                # limit counts rows this worker handles (seen), smoke-friendly
-                if rows_seen > limit:
-                    break
+            if limit is not None and rows_seen > limit:
+                break
             row = json.loads(line)
             if row["id"] in done:
                 continue
             chars += sum(len(v) for _, v in fields_to_translate(row))
-            out_row = translate_row(row, translator)
-            fout.write(json.dumps(out_row, ensure_ascii=False) + "\n")
-            fout.flush()
-            rows_out += 1
-            if rows_out % progress_every == 0:
-                el = time.time() - t0
-                prog = {"gpu_id": gpu_id, "ngpu": ngpu, "device": str(device),
-                        "rows_in_total": rows_in, "rows_out_new": rows_out,
-                        "chars_done": chars, "elapsed_s": round(el, 1),
-                        "chars_per_s": round(chars / max(el, 1e-9), 1),
-                        "n_truncated_pieces": translator.n_truncated}
-                (outp.parent / (outp.stem + ".progress.json")).write_text(
-                    json.dumps(prog, indent=2) + "\n", encoding="utf-8")
-                print(f"[gpu{gpu_id}] " + json.dumps(prog), flush=True)
+            buf.append(row)
+            if len(buf) >= window_rows:
+                flush_window(buf)
+                buf = []
+                if rows_out % progress_every < window_rows and rows_out:
+                    el = time.time() - t0
+                    prog = {"gpu_id": gpu_id, "ngpu": ngpu, "device": str(device),
+                            "rows_in_total": rows_in, "rows_out_new": rows_out,
+                            "chars_done": chars, "elapsed_s": round(el, 1),
+                            "chars_per_s": round(chars / max(el, 1e-9), 1),
+                            "n_truncated_pieces": translator.n_truncated,
+                            "n_pieces": translator.n_pieces}
+                    (outp.parent / (outp.stem + ".progress.json")).write_text(
+                        json.dumps(prog, indent=2) + "\n", encoding="utf-8")
+                    print(f"[gpu{gpu_id}] " + json.dumps(prog), flush=True)
+        flush_window(buf)
     total_time = round(time.time() - t0, 1)
     summary = {"gpu_id": gpu_id, "ngpu": ngpu, "device": str(device),
                "rows_in_total": rows_in, "rows_in_shard": rows_seen,
@@ -209,7 +238,8 @@ def process_file(inp, outp, device, batch, limit, ngpu=1, gpu_id=0,
                "chars_per_s": round(chars / max(total_time, 1e-9), 1) if chars else None,
                "n_pieces": translator.n_pieces,
                "n_truncated_pieces": translator.n_truncated,
-               "model": MODEL_ID}
+               "model": MODEL_ID, "batch_per_generate": batch,
+               "window_rows": window_rows}
     try:
         import torch
         if str(device).startswith("cuda"):
@@ -272,7 +302,9 @@ def main():
     ap.add_argument("--output", required=True)
     ap.add_argument("--device", default=None)
     ap.add_argument("--ngpu", type=int, default=1)
-    ap.add_argument("--batch", type=int, default=64)
+    ap.add_argument("--batch", type=int, default=512,
+                    help="sequences per generate() call (large = fast; T4 16GB)")
+    ap.add_argument("--window-rows", type=int, default=WINDOW_ROWS)
     ap.add_argument("--limit", type=int, default=None,
                     help="debug: first N rows per worker")
     ap.add_argument("--progress-every", type=int, default=2000)
@@ -334,7 +366,8 @@ def main():
 
     device = args.device or ("cuda" if os.environ.get("CUDA_VISIBLE_DEVICES") else "cpu")
     summary = process_file(inp, outp, device, args.batch, args.limit,
-                           ngpu=1, gpu_id=0, progress_every=args.progress_every)
+                           ngpu=1, gpu_id=0, progress_every=args.progress_every,
+                           window_rows=args.window_rows)
     print(json.dumps(summary, indent=2))
     return 0
 

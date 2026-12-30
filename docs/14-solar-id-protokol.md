@@ -45,9 +45,13 @@ sampler dengan carve-out di bawah. Semua domain dipakai apa adanya (Q9).
 ## Terjemahan (`scripts/translate_solar.py`, notebook 14)
 
 - Mesin utama: **`Helsinki-NLP/opus-mt-en-id`** (Apache-2.0) di GPU Kaggle,
-  greedy, batch 64 per GPU, 2 worker (cuda:0 + cuda:1). Fallback hanya bila
-  audit gagal: LLM murah via API yang mendukung Indonesia (keputusan
-  terpisah, cap keras $100).
+  greedy, **batching pooled v2** (semua field pendek lintas baris digabung,
+  dedupe, urut panjang token, `--batch 512`, window 4.000 baris/GPU),
+  2 worker (cuda:0 + cuda:1). Batching per-baris lama (batch 64 per field)
+  diukur ±800 char/s/GPU (peak 350 MB — GPU underutilized) dan **ditolak**;
+  v2 mengukur ulang di smoke sebelum full run. Fallback hanya bila audit
+  gagal: LLM murah via API yang mendukung Indonesia (keputusan terpisah,
+  cap keras $100).
 - Diterjemahkan: `state`, `question`, teks opsi choice/score.
 - **Tidak** diterjemahkan: token kategorikal (`false`/`true` noul, level
   score numerik murni), kunci/`id`, dan `target` (distribusi tidak disentuh).
