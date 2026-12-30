@@ -109,6 +109,12 @@ apa adanya (pelajaran docs/11: semua varian pasca-v2 kalah dan ditolak).
   `repr()` untuk embedding; embedded source diverifikasi compile lokal
   sebelum push. Tidak ada translation/training pada v1–v3; tidak ada angka
   yang bisa dipakai dari versi-versi itu.
+- v4 ERROR **setelah smoke berhasil** (100 baris terjemahan, kedua GPU
+  summary lengkap) — cell berikutnya membuka `solar_id_smoke50.jsonl` yang
+  di mode `--limit` memang tidak ditulis (shard terpisah). v5 me-merge juga
+  mode limit (prefix input dalam urutan); terverifikasi lokal. Smoke v4
+  membuktikan pipeline inti + 2 GPU jalan (644/766 char/s saat startup,
+  belum steady-state) — angka throughput resmi menunggu run full.
 
 ## Urutan eksekusi
 

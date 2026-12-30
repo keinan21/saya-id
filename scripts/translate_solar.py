@@ -231,10 +231,12 @@ def _worker_entry(task):
                         ngpu=ngpu, gpu_id=gpu_id, progress_every=progress_every)
 
 
-def merge_shards(inp, shard_paths, outp):
+def merge_shards(inp, shard_paths, outp, limit=None):
     """Merge shard outputs (+ any pre-existing output) in input order.
 
-    Fails loud if any input row is missing from every source.
+    Fails loud if any covered input row is missing from every source.
+    With `limit`, only the first `limit` input rows are covered (smoke mode:
+    shards hold a strided prefix, so the merged file is that prefix in order).
     """
     inp, outp = Path(inp), Path(outp)
     by_id = {}
@@ -245,7 +247,9 @@ def merge_shards(inp, shard_paths, outp):
         for row in iter_input_rows(sp):
             by_id.setdefault(row["id"], row)
     ordered, missing = [], []
-    for row in iter_input_rows(inp):
+    for n, row in enumerate(iter_input_rows(inp)):
+        if limit is not None and n >= limit:
+            break
         got = by_id.get(row["id"])
         if got is None:
             missing.append(row["id"])
@@ -309,11 +313,7 @@ def main():
         peaks = [s.get("peak_allocated_mb") for s in summaries]
         print(f"2-GPU proof: devices={dev_names} peak_mb={peaks} wall={wall}s",
               flush=True)
-        if args.limit is None:
-            merge = merge_shards(inp, shard_paths, outp)
-        else:
-            merge = {"merged_rows": None,
-                     "note": "limit mode: shards kept separate (smoke)"}
+        merge = merge_shards(inp, shard_paths, outp, limit=args.limit)
         total = {
             "ngpu": args.ngpu, "wall_seconds": wall,
             "workers": summaries, "merge": merge,
