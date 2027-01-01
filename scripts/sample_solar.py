@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
-"""Sample Solar-decisions corpus v4 → 250k-row pilot + per-split side files.
+"""Sample Solar-decisions corpus v4 → 250k-row pool(s) + per-split side files.
 
 Input: pinned raw JSONL files (default /tmp/opencode/solar, sha256 in
 docs/14). Output (default /tmp/opencode/solar250k):
-  solar_en_250k.jsonl     train pool, first 250,000 rows of train.jsonl in
-                          file order (deterministic; no shuffle)
+  solar_en_250k.jsonl     train pool #1: first 250,000 rows of train.jsonl
+                          in file order (deterministic; no shuffle)
+  solar_en_250k_b.jsonl   train pool #2 (--pool-b): the NEXT 250,000 rows
+                          (file lines 250,001..500,000) shuffled with a
+                          fixed seed for a representative order
   solar_en_val.jsonl      full validation split (18,813)
   solar_en_cal.jsonl      full calibration split (13,589)
   solar_en_ood.jsonl      full OOD split (17,720)
   solar_en_test.jsonl     full test split (10,000)
   audit.json              counts, kind/domain distribution, char stats
+                          (per pool when --pool-b is set)
 
 All rows are copied verbatim (no field edits). Text-field char counts are
 computed over the fields the translation step will send to MT:
@@ -23,6 +27,7 @@ import collections
 import hashlib
 import json
 import math
+import random
 import statistics
 from pathlib import Path
 
